@@ -68,8 +68,8 @@ npm install -g @angular/cli
 1. Clone o repositório:
 
 ```bash
-git clone <url-do-repositorio>
-cd <nome-do-projeto>
+git clone https://github.com/Projeto-Rio-da-Vida/riverfly-frontend.git
+cd riverfy-frontend
 ```
 
 2. Instale as dependências:
