@@ -1,0 +1,81 @@
+<div class="container">
+
+  <!-- LEFT (LOGIN) -->
+  <div class="left">
+    <div class="card">
+
+      <div class="logo">
+        <img class="img-logo" src="/img_3.png" alt="Logo">
+      </div>
+
+      <h2>Bem-vindo(a)</h2>
+
+      <p class="subtitle">
+        Que bom te ver por aqui!<br>
+        Acesse sua conta para continuar
+      </p>
+
+      <form [formGroup]="form" (ngSubmit)="login()">
+
+        <div class="input-group">
+          <label>Email</label>
+          <input type="email" placeholder="seu@email.com" formControlName="email">
+        </div>
+
+        <div class="input-group">
+          <label>Senha</label>
+          <div class="password">
+            <input
+              [type]="hidePassword ? 'password' : 'text'"
+              placeholder="••••••••"
+              formControlName="password"
+            >
+            <span (click)="togglePassword()">👁️</span>
+          </div>
+        </div>
+
+        <div class="options">
+          <label>
+            <input type="checkbox" formControlName="remember">
+            Lembrar acesso
+          </label>
+
+          <a href="#">Esqueci minha senha</a>
+        </div>
+
+        <button type="submit">Entrar</button>
+
+        <p class="register">
+          Ainda não tem uma conta?
+          <span>Criar conta</span>
+        </p>
+
+      </form>
+
+      <small>Uma comunidade de fé e amor ❤️</small>
+
+    </div>
+  </div>
+
+  <!-- RIGHT (INFO) -->
+  <div class="right">
+    <div class="info">
+
+      <h2>
+        Conectando a igreja de forma <br>
+        simples e moderna
+      </h2>
+
+      <p>
+        Uma plataforma pensada para aproximar pessoas, facilitar a comunicação
+        e fortalecer a comunidade através da tecnologia.
+      </p>
+
+      <div class="illustration">
+        <img src="/img_4.png" alt="Imagem ilustrativa">
+      </div>
+
+    </div>
+  </div>
+
+</div>
