@@ -1,59 +1,111 @@
-# Riverfy
+# 🧠 Sistema Web para Igreja - Frontend
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 21.2.8.
+## 📌 Sobre o Projeto
 
-## Development server
+Este repositório contém o **frontend** do Sistema Web para Igreja, desenvolvido em **Angular**, com foco em proporcionar uma experiência moderna, intuitiva e responsiva para os usuários.
 
-To start a local development server, run:
+A aplicação permite a interação entre membros e administradores, centralizando comunicação, eventos e conteúdos da igreja em uma única plataforma.
+
+---
+
+## 🎯 Objetivo
+
+Oferecer uma interface amigável e acessível para:
+
+* Facilitar o engajamento dos membros
+* Melhorar a comunicação interna da igreja
+* Centralizar informações e eventos
+
+## 📰 Funcionalidades
+
+* 🔐 Autenticação (login e cadastro)
+* 📰 Feed dinâmico (eventos e devocionais)
+* 📅 Visualização e confirmação de eventos
+* 📖 Devocional interativo
+* 💬 Sistema de comentários
+* 📢 Avisos da igreja
+* 📚 Integração com conteúdo bíblico
+
+---
+
+## 🛠️ Tecnologias Utilizadas
+
+* **Framework:** Angular 21
+* **Estilização:** CSS / Bootstrap
+* **Consumo de API:** HTTP Client (Angular)
+  
+---
+
+## 📂 Estrutura do Projeto
+
+```bash
+src/
+ ├── app/
+ │   ├── core/        # Serviços globais, guards, interceptors
+ │   ├── features/    # Páginas e funcionalidades principais
+ │   ├── shared/      # Componentes reutilizáveis, pipes, diretivas
+ ├── assets/          # Imagens e arquivos estáticos
+ └── environments/    # Configurações por ambiente
+```
+
+---
+
+## ⚙️ Como rodar o projeto
+
+### 📌 Pré-requisitos
+
+* Node.js instalado
+* Angular CLI instalado globalmente (Angular 21)
+
+```bash
+npm install -g @angular/cli
+```
+
+---
+
+### ▶️ Executando o projeto
+
+1. Clone o repositório:
+
+```bash
+git clone <url-do-repositorio>
+cd <nome-do-projeto>
+```
+
+2. Instale as dependências:
+
+```bash
+npm install
+```
+
+3. Execute a aplicação:
 
 ```bash
 ng serve
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
-
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+4. Acesse no navegador:
 
 ```bash
-ng generate component component-name
+http://localhost:4200
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+---
+
+## 🔗 Integração com Backend
+
+Este frontend consome a API desenvolvida em **Spring Boot**.
+
+Certifique-se de que o backend esteja rodando em:
 
 ```bash
-ng generate --help
+http://localhost:8080
 ```
 
-## Building
+---
 
-To build the project run:
+## 📚 Documentação da API
 
-```bash
-ng build
-```
+Após iniciar o backend, acesse a documentação Swagger:
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+👉 http://localhost:8080/swagger-ui/index.html#/
