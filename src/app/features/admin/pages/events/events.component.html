@@ -1,0 +1,86 @@
+<!--<div class="events-container">-->
+
+<!--  <header class="events-header">-->
+
+<!--    <div>-->
+<!--      <h2>Eventos cadastrados</h2>-->
+
+<!--      <p>-->
+<!--        {{ events.length }}-->
+<!--        eventos encontrados-->
+<!--      </p>-->
+<!--    </div>-->
+
+<!--  </header>-->
+
+<!--  <app-entity-table-->
+<!--    [data]="events"-->
+<!--    [columns]="columns"-->
+<!--    [loading]="false">-->
+<!--  </app-entity-table>-->
+
+<!--</div>-->
+<div>
+
+  <div class="page-header">
+    <div>
+      <h1>Eventos</h1>
+      <p>Gerenciar eventos da igreja</p>
+    </div>
+
+    <button class="create-btn" (click)="createEvent()">
+      <span>＋</span>
+      Criar Evento
+    </button>
+  </div>
+
+  <div class="events-grid">
+
+    <div class="event-card" *ngFor="let event of events">
+
+      <div class="event-banner">
+        <span>{{ event.icon }}</span>
+      </div>
+
+      <div class="event-content">
+
+        <h2>{{ event.title }}</h2>
+
+        <div class="info-list">
+
+          <div class="info-item">
+            <i class="fa-regular fa-calendar"></i>
+            <span>{{ event.date }}</span>
+          </div>
+
+          <div class="info-item">
+            <i class="fa-regular fa-user"></i>
+            <span>{{ event.participants }} participantes</span>
+          </div>
+
+          <div class="info-item">
+            <i class="fa-regular fa-message"></i>
+            <span>{{ event.comments }} comentários</span>
+          </div>
+
+        </div>
+
+        <div class="card-footer">
+
+          <button class="edit-btn" (click)="editEvent(event)">
+            ✏️ Editar
+          </button>
+
+          <button class="delete-btn" (click)="deleteEvent(event)">
+            🗑️
+          </button>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>
