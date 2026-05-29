@@ -1,0 +1,37 @@
+<aside class="sidebar" [class.collapsed]="isCollapsed">
+  <div class="brand-row">
+    <div class="brand-mark" aria-hidden="true">
+      <img src="img_3.png" alt="Logo Igreja Rio da Vida">
+    </div>
+    <div class="brand-copy">
+      <strong>Igreja Rio da Vida</strong>
+      <span>Portal do membro</span>
+    </div>
+  </div>
+
+  <button class="toggle-button" type="button" (click)="onToggle()" aria-label="Alternar menu lateral">
+    <span aria-hidden="true">{{ isCollapsed ? '›' : '‹' }}</span>
+  </button>
+
+  <nav class="menu" aria-label="Menu principal">
+    <a
+      *ngFor="let item of menuItems"
+      href="#"
+      class="menu-item"
+      [class.active]="item.active"
+      [attr.aria-current]="item.active ? 'page' : null"
+      [attr.title]="isCollapsed ? item.label : null"
+    >
+      <span class="menu-icon" aria-hidden="true">{{ item.icon }}</span>
+      <span class="menu-label">{{ item.label }}</span>
+    </a>
+  </nav>
+
+  <div class="user-footer">
+    <div class="avatar" aria-hidden="true">JS</div>
+    <div class="user-copy">
+      <strong>Alyne Matos</strong>
+      <span>Membro</span>
+    </div>
+  </div>
+</aside>

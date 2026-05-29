@@ -1,0 +1,29 @@
+<div class="app-shell" [ngClass]="shellClass()">
+  <app-sidebar
+    [items]="menuItems()"
+    [user]="user()"
+    [isCollapsed]="isCollapsed()"
+    [isMobileOpen]="isMobileMenuOpen()"
+    (toggleSidebar)="toggleSidebar()"
+    (navigate)="closeMobileSidebar()"
+  ></app-sidebar>
+
+  <button
+    type="button"
+    class="sidebar-backdrop"
+    aria-label="Fechar menu lateral"
+    (click)="closeMobileSidebar()"
+  ></button>
+
+  <section class="app-workspace">
+    <app-navbar
+      [user]="user()"
+      (menuClick)="toggleSidebar()"
+    ></app-navbar>
+
+    <main class="app-content">
+      <router-outlet></router-outlet>
+    </main>
+  </section>
+</div>
+

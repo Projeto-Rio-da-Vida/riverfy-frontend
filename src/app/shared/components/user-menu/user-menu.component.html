@@ -1,0 +1,35 @@
+<div class="user-menu">
+  <button
+    type="button"
+    class="avatar-button"
+    aria-label="Abrir menu do usuário"
+    [attr.aria-expanded]="isOpen"
+    aria-haspopup="menu"
+    (click)="toggleMenu()"
+  >
+    <span aria-hidden="true">{{ initials }}</span>
+  </button>
+
+  <div class="dropdown" [class.open]="isOpen" role="menu">
+    <div class="dropdown-user">
+      <div class="dropdown-avatar" aria-hidden="true">{{ initials }}</div>
+      <div>
+        <strong>{{ user?.name || 'João Silva' }}</strong>
+        <span>{{ roleLabel }}</span>
+      </div>
+    </div>
+
+    <button
+      *ngFor="let item of menuItems"
+      type="button"
+      class="dropdown-item"
+      [class.logout]="item.action === 'logout'"
+      role="menuitem"
+      (click)="handleItemClick(item)"
+    >
+      <span aria-hidden="true">{{ item.icon }}</span>
+      {{ item.label }}
+    </button>
+  </div>
+</div>
+

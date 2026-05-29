@@ -1,0 +1,39 @@
+<aside class="sidebar" [class.collapsed]="isCollapsed" [class.mobile-open]="isMobileOpen">
+  <div class="brand-row">
+    <div class="brand-mark" aria-hidden="true">
+      <img src="img_3.png" alt="" />
+    </div>
+    <div class="brand-copy">
+      <strong>Igreja Rio da Vida</strong>
+      <span>Portal {{ roleLabel }}</span>
+    </div>
+  </div>
+
+  <button class="toggle-button" type="button" (click)="toggleSidebar.emit()" aria-label="Alternar menu lateral">
+    <span aria-hidden="true">{{ isCollapsed ? '›' : '‹' }}</span>
+  </button>
+
+  <nav class="menu" aria-label="Menu principal">
+    <a
+      *ngFor="let item of items"
+      class="menu-item"
+      [routerLink]="item.route"
+      routerLinkActive="active"
+      [routerLinkActiveOptions]="{ exact: true }"
+      [attr.title]="isCollapsed ? item.label : null"
+      (click)="navigate.emit()"
+    >
+      <span class="menu-icon material-icons" aria-hidden="true">{{ item.icon }}</span>
+      <span class="menu-label">{{ item.label }}</span>
+    </a>
+  </nav>
+
+<!--  <div class="user-footer">-->
+<!--    <div class="avatar" aria-hidden="true">{{ initials }}</div>-->
+<!--    <div class="user-copy">-->
+<!--      <strong>{{ user?.name || 'João Silva' }}</strong>-->
+<!--      <span>{{ roleLabel }}</span>-->
+<!--    </div>-->
+<!--  </div>-->
+</aside>
+

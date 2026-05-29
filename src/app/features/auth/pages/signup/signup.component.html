@@ -1,0 +1,121 @@
+<main class="auth-shell">
+  <section class="auth-card" aria-label="Criar conta Riverfy">
+    <div class="brand-panel">
+      <div class="brand-content">
+        <div class="brand-mark">
+          <img class="brand-logo" src="/img_3.png" alt="Riverfy">
+          <span>Riverfy</span>
+        </div>
+
+        <div class="brand-copy">
+          <span class="eyebrow">Faça parte</span>
+          <h1>Uma comunidade digital para caminhar mais perto</h1>
+          <p>
+            Crie sua conta para se conectar com pessoas, participar de eventos
+            e fortalecer sua fé através da tecnologia.
+          </p>
+        </div>
+
+        <div class="brand-metrics" aria-label="Benefícios da plataforma">
+          <div>
+            <strong>1 conta</strong>
+            <span>Tudo integrado</span>
+          </div>
+          <div>
+            <strong>Fácil</strong>
+            <span>Cadastro rápido</span>
+          </div>
+        </div>
+      </div>
+
+      <img class="brand-illustration" src="/img_4.png" alt="Pessoas conectadas pela comunidade">
+    </div>
+
+    <div class="form-panel">
+      <div class="form-header">
+        <img class="form-logo" src="/img_3.png" alt="Riverfy">
+        <span class="eyebrow">Nova conta</span>
+        <h2>Criar conta</h2>
+        <p>Preencha seus dados para começar com segurança.</p>
+      </div>
+
+      <form [formGroup]="form" (ngSubmit)="signup()" class="auth-form">
+        <div class="input-group">
+          <label for="signup-name">Nome</label>
+          <input
+            id="signup-name"
+            type="text"
+            placeholder="Seu nome"
+            formControlName="name"
+            [class.invalid]="shouldShowError('name')"
+            autocomplete="name"
+          >
+          <span *ngIf="getNameErrorMessage() as nameError" class="error">
+            {{ nameError }}
+          </span>
+        </div>
+
+        <div class="input-group">
+          <label for="signup-email">Email</label>
+          <input
+            id="signup-email"
+            type="email"
+            placeholder="seu@email.com"
+            formControlName="email"
+            [class.invalid]="shouldShowError('email')"
+            autocomplete="email"
+          >
+          <span *ngIf="getEmailErrorMessage() as emailError" class="error">
+            {{ emailError }}
+          </span>
+        </div>
+
+        <div class="input-group">
+          <label for="signup-password">Senha</label>
+          <div class="password-field">
+            <input
+              id="signup-password"
+              [type]="hidePassword ? 'password' : 'text'"
+              placeholder="••••••••"
+              formControlName="password"
+              [class.invalid]="shouldShowError('password')"
+              autocomplete="new-password"
+            >
+            <button class="password-toggle" type="button" (click)="togglePassword()" aria-label="Mostrar ou ocultar senha">
+              👁
+            </button>
+          </div>
+          <span *ngIf="getPasswordErrorMessage() as passwordError" class="error">
+            {{ passwordError }}
+          </span>
+        </div>
+
+        <div class="input-group">
+          <label for="signup-confirm-password">Confirmar senha</label>
+          <input
+            id="signup-confirm-password"
+            type="password"
+            placeholder="••••••••"
+            formControlName="confirmPassword"
+            [class.invalid]="shouldShowError('confirmPassword')"
+            autocomplete="new-password"
+          >
+          <span *ngIf="getConfirmPasswordErrorMessage() as confirmPasswordError" class="error">
+            {{ confirmPasswordError }}
+          </span>
+        </div>
+
+        <button class="primary-action" type="submit" [disabled]="form.invalid || loading">
+          {{ loading ? 'Cadastrando...' : 'Cadastrar' }}
+        </button>
+
+        <p class="register">
+          Já tem uma conta?
+          <button type="button" class="link-button" (click)="goToLogin()">Entrar</button>
+        </p>
+      </form>
+
+      <small>Uma comunidade de fé e amor</small>
+    </div>
+  </section>
+</main>

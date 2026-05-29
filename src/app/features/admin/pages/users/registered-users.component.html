@@ -1,0 +1,189 @@
+<div class="users-container">
+
+  <header class="users-header">
+    <div>
+      <h2>Usuários cadastrados</h2>
+      <p>{{ totalElements }} {{ totalElements === 1 ? 'usuário encontrado' : 'usuários encontrados' }}</p>
+    </div>
+  </header>
+
+  <div class="users-toolbar">
+    <label class="search-field" for="user-name-search">
+      <span class="search-icon material-icons" aria-hidden="true">search</span>
+      <input
+        id="user-name-search"
+        type="search"
+        [ngModel]="searchTerm"
+        (ngModelChange)="onSearchChange($event)"
+        placeholder="Pesquisar por nome ou email"
+        autocomplete="off">
+    </label>
+
+    <button
+      *ngIf="searchTerm"
+      type="button"
+      class="clear-search-button"
+      (click)="clearSearch()">
+      Limpar
+    </button>
+  </div>
+
+  <div *ngIf="errorMessage" class="error-message">
+    {{ errorMessage }}
+  </div>
+
+  <div *ngIf="loading && !hasLoadedUsers" class="loading-state" aria-label="Carregando usuários">
+    <span class="spinner"></span>
+  </div>
+
+  <div *ngIf="hasLoadedUsers" class="table-area">
+    <div class="table-wrapper">
+    <table>
+
+      <thead>
+      <tr>
+        <th>ID</th>
+        <th>Usuário</th>
+        <th>Email</th>
+        <th>Perfil</th>
+        <th>Status</th>
+        <th class="actions-column">Ações</th>
+      </tr>
+      </thead>
+
+      <tbody>
+
+      <tr *ngFor="let user of users">
+
+        <td>{{ user.id }}</td>
+
+        <td>
+          <div class="user-cell">
+            <span class="user-avatar">{{ getUserInitials(user) }}</span>
+            <div class="user-info">
+              <strong>{{ user.name }}</strong>
+              <span>{{ formatRole(user.role) }}</span>
+            </div>
+          </div>
+        </td>
+
+        <td>{{ user.email }}</td>
+
+        <td>
+          <span
+            class="role-badge"
+            [class.admin]="user.role === 'ADMIN'">
+            {{ formatRole(user.role) }}
+          </span>
+        </td>
+
+        <td>
+          <span
+            class="status-badge"
+            [class.active]="user.status === 'ACTIVE'"
+            [class.inactive]="user.status === 'INACTIVE'">
+            {{ user.status === 'ACTIVE' ? 'Ativo' : 'Desativado' }}
+          </span>
+        </td>
+
+        <td class="actions-cell">
+          <div *ngIf="isAdmin" class="row-actions" (click)="$event.stopPropagation()">
+            <button
+              type="button"
+              class="edit-button"
+              (click)="openEditUser(user)"
+              [disabled]="actionLoadingId === user.id">
+              Editar
+            </button>
+
+            <button
+              type="button"
+              class="kebab-button"
+              aria-label="Abrir ações do usuário"
+              [attr.aria-expanded]="openedMenuUserId === user.id"
+              (click)="toggleMenu(user, $event)"
+              [disabled]="actionLoadingId === user.id">
+              ⋮
+            </button>
+          </div>
+        </td>
+
+      </tr>
+
+      <tr *ngIf="users.length === 0">
+        <td colspan="6" class="empty-state">Nenhum usuário encontrado.</td>
+      </tr>
+
+      </tbody>
+
+    </table>
+    </div>
+  </div>
+
+  <div *ngIf="hasLoadedUsers" class="pagination">
+
+    <button
+      type="button"
+      (click)="previousPage()"
+      [disabled]="!canGoToPreviousPage">
+
+      Anterior
+    </button>
+
+    <span>
+      Página {{ displayCurrentPage }}
+      de {{ displayTotalPages }}
+    </span>
+
+    <button
+      type="button"
+      (click)="nextPage()"
+      [disabled]="!canGoToNextPage">
+
+      Próxima
+    </button>
+
+  </div>
+
+  <div
+    *ngIf="selectedActionUser as menuUser"
+    class="actions-menu"
+    [style.top.px]="actionMenuPosition.top"
+    [style.left.px]="actionMenuPosition.left"
+    (click)="$event.stopPropagation()">
+    <button
+      *ngIf="menuUser.status === 'ACTIVE'"
+      type="button"
+      class="menu-item"
+      (click)="deactivateUser(menuUser)"
+      [disabled]="actionLoadingId === menuUser.id">
+      Desativar usuário
+    </button>
+
+    <button
+      *ngIf="menuUser.status === 'INACTIVE'"
+      type="button"
+      class="menu-item"
+      (click)="activateUser(menuUser)"
+      [disabled]="actionLoadingId === menuUser.id">
+      Ativar usuário
+    </button>
+
+    <button
+      type="button"
+      class="menu-item danger"
+      (click)="deleteUser(menuUser)"
+      [disabled]="menuUser.role === 'ADMIN' || actionLoadingId === menuUser.id">
+      Excluir usuário
+    </button>
+  </div>
+
+  <app-edit-user
+    *ngIf="editingUser as userToEdit"
+    [user]="userToEdit"
+    [saving]="editSaving"
+    (close)="closeEditUser()"
+    (save)="saveEditedUser($event)">
+  </app-edit-user>
+
+</div>

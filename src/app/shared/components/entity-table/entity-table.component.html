@@ -1,0 +1,90 @@
+<div class="table-container">
+
+  <div class="table-header">
+
+    <div>
+      <h2 class="table-title">Eventos</h2>
+      <p class="table-subtitle">
+        Gerencie os eventos cadastrados no sistema
+      </p>
+    </div>
+
+    <button class="create-button">
+      + Criar Evento
+    </button>
+
+  </div>
+
+  <div class="table-wrapper">
+
+    <table>
+
+      <thead>
+
+      <tr>
+
+        <th *ngFor="let column of columns">
+          {{ column.label }}
+        </th>
+
+        <th>Ações</th>
+
+      </tr>
+
+      </thead>
+
+      <tbody>
+
+      <tr *ngFor="let item of data">
+
+        <td *ngFor="let column of columns">
+
+          <span
+            *ngIf="column.key === 'status'"
+            class="status-badge"
+            [class.active]="item[column.key] === 'Ativo'"
+            [class.pending]="item[column.key] === 'Pendente'">
+
+            {{ item[column.key] }}
+
+          </span>
+
+          <span *ngIf="column.key !== 'status'">
+            {{ item[column.key] }}
+          </span>
+
+        </td>
+
+        <td>
+
+          <div class="actions">
+
+            <button class="edit-button">
+              Editar
+            </button>
+
+            <button class="delete-button">
+              Excluir
+            </button>
+
+          </div>
+
+        </td>
+
+      </tr>
+
+      <tr *ngIf="!loading && data.length === 0">
+
+        <td [attr.colspan]="columns.length + 1" class="empty-state">
+          Nenhum registro encontrado.
+        </td>
+
+      </tr>
+
+      </tbody>
+
+    </table>
+
+  </div>
+
+</div>
