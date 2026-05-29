@@ -1,81 +1,112 @@
-<div class="container">
+<main class="auth-shell">
+  <section class="auth-card" aria-label="Entrar na conta Riverfy">
+    <div class="brand-panel">
+      <div class="brand-content">
+        <div class="brand-mark">
+          <img class="brand-logo" src="/img_3.png" alt="Riverfy">
+          <span>Riverfy</span>
+        </div>
 
-  <!-- LEFT (LOGIN) -->
-  <div class="left">
-    <div class="card">
+        <div class="brand-copy">
+          <span class="eyebrow">Comunidade conectada</span>
+          <h1>Conectando a igreja de forma simples e moderna</h1>
+          <p>
+            Uma plataforma pensada para aproximar pessoas, facilitar a comunicação
+            e fortalecer a comunidade através da tecnologia.
+          </p>
+        </div>
 
-      <div class="logo">
-        <img class="img-logo" src="/img_3.png" alt="Logo">
+        <div class="brand-metrics" aria-label="Benefícios da plataforma">
+          <div>
+            <strong>24h</strong>
+            <span>Acesso seguro</span>
+          </div>
+          <div>
+            <strong>100%</strong>
+            <span>Comunidade integrada</span>
+          </div>
+        </div>
       </div>
 
-      <h2>Bem-vindo(a)</h2>
+      <img class="brand-illustration" src="/img_4.png" alt="Pessoas conectadas pela comunidade">
+    </div>
 
-      <p class="subtitle">
-        Que bom te ver por aqui!<br>
-        Acesse sua conta para continuar
-      </p>
+    <div class="form-panel">
+      <div class="form-header">
+        <img class="form-logo" src="/img_3.png" alt="Riverfy">
+        <span class="eyebrow">Acesse sua conta</span>
+        <h2>Bem-vindo(a)</h2>
+        <p>Que bom te ver por aqui. Entre para continuar sua jornada.</p>
+      </div>
 
-      <form [formGroup]="form" (ngSubmit)="login()">
-
-        <div class="input-group">
-          <label>Email</label>
-          <input type="email" placeholder="seu@email.com" formControlName="email">
+      <form [formGroup]="form" (ngSubmit)="login()" class="auth-form">
+        <div *ngIf="errorMessage" class="backend-error">
+          {{ errorMessage }}
         </div>
 
         <div class="input-group">
-          <label>Senha</label>
-          <div class="password">
+          <label for="signin-email">Email</label>
+          <input
+            id="signin-email"
+            type="email"
+            placeholder="seu@email.com"
+            formControlName="email"
+            [class.invalid]="shouldShowError('email')"
+            autocomplete="email"
+          >
+          <span *ngIf="getEmailErrorMessage() as emailError" class="error">
+            {{ emailError }}
+          </span>
+        </div>
+
+        <div class="input-group">
+          <label for="signin-password">Senha</label>
+          <div class="password-field">
             <input
+              id="signin-password"
               [type]="hidePassword ? 'password' : 'text'"
               placeholder="••••••••"
               formControlName="password"
+              [class.invalid]="shouldShowError('password')"
+              autocomplete="current-password"
             >
-            <span (click)="togglePassword()">👁️</span>
+            <button class="password-toggle" type="button" (click)="togglePassword()" aria-label="Mostrar ou ocultar senha">
+              👁
+            </button>
           </div>
+          <span *ngIf="getPasswordErrorMessage() as passwordError" class="error">
+            {{ passwordError }}
+          </span>
         </div>
 
         <div class="options">
-          <label>
+          <label class="remember-option">
             <input type="checkbox" formControlName="remember">
-            Lembrar acesso
+            <span>Lembrar acesso</span>
           </label>
 
-          <a href="#">Esqueci minha senha</a>
+          <button type="button" class="link-button" (click)="forgotPassword()">Esqueceu sua senha?</button>
         </div>
 
-        <button type="submit">Entrar</button>
+        <button
+          class="primary-action"
+          type="submit"
+          [class.is-loading]="loading"
+          [disabled]="form.invalid || loading"
+          [attr.aria-busy]="loading"
+          [attr.aria-label]="loading ? 'Entrando na conta' : 'Entrar na conta'"
+        >
+          <span *ngIf="loading" class="button-spinner" aria-hidden="true"></span>
+          <span class="button-label">{{ loading ? 'Entrando...' : 'Entrar' }}</span>
+        </button>
 
         <p class="register">
           Ainda não tem uma conta?
-          <span>Criar conta</span>
+          <button type="button" class="link-button" (click)="goToSignup()">Criar conta</button>
         </p>
-
       </form>
 
-      <small>Uma comunidade de fé e amor ❤️</small>
-
+      <small>Uma comunidade de fé e amor</small>
     </div>
-  </div>
-
-  <!-- RIGHT (INFO) -->
-  <div class="right">
-    <div class="info">
-
-      <h2>
-        Conectando a igreja de forma <br>
-        simples e moderna
-      </h2>
-
-      <p>
-        Uma plataforma pensada para aproximar pessoas, facilitar a comunicação
-        e fortalecer a comunidade através da tecnologia.
-      </p>
-
-      <div class="illustration">
-        <img src="/img_4.png" alt="Imagem ilustrativa">
-      </div>
-
-    </div>
-  </div>
-
-</div>
+  </section>
+</main>

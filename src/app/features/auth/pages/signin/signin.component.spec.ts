@@ -8,7 +8,7 @@ describe('SigninComponent', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      declarations: [SigninComponent]
+      imports: [SigninComponent]
     });
     fixture = TestBed.createComponent(SigninComponent);
     component = fixture.componentInstance;

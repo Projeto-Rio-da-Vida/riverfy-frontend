@@ -3,13 +3,20 @@ import { CommonModule } from '@angular/common';
 
 import { AuthRoutingModule } from './auth-routing.module';
 import { SigninComponent } from './pages/signin/signin.component';
+import { SignupComponent } from './pages/signup/signup.component';
+import {ReactiveFormsModule} from '@angular/forms';
+import { ForgotPasswordComponent } from './pages/forgot-password/forgot-password.component';
 
 
 @NgModule({
   imports: [
     CommonModule,
     AuthRoutingModule,
-    SigninComponent
-  ]
+    SigninComponent,
+    SignupComponent,
+    ForgotPasswordComponent,
+    ReactiveFormsModule
+  ],
+  declarations: []
 })
 export class AuthModule { }
