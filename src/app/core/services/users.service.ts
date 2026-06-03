@@ -9,6 +9,7 @@ export interface User {
   email: string;
   role: 'ADMIN' | 'USER';
   status: 'ACTIVE' | 'INACTIVE';
+  createdAt: Date
 }
 
 export type UpdateUserRequest = Pick<User, 'name' | 'email' | 'role' | 'status'>;
@@ -99,6 +100,18 @@ export class UserService {
 
     return this.http.delete<void>(
       `${this.API}/${id}`
+    );
+  }
+
+  getActiveMembersCount(): Observable<number> {
+    return this.http.get<number>(
+      `${this.API}/count-active`
+    );
+  }
+
+  getRecentMembers(): Observable<User[]> {
+    return this.http.get<User[]>(
+      `${this.API}/recent`
     );
   }
 }
