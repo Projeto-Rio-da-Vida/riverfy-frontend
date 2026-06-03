@@ -1,26 +1,105 @@
-<section class="admin-hero">
-  <div>
-    <span class="eyebrow">Área administrativa</span>
+<div class="dashboard">
+
+  <div class="header">
     <h1>Dashboard</h1>
-    <p>Visão geral da comunidade, eventos, usuários e atividades recentes.</p>
+    <p>Visão geral do sistema</p>
   </div>
-</section>
 
-<section class="admin-grid" aria-label="Resumo administrativo">
-  <article>
-    <span>Usuários</span>
-    <strong>248</strong>
-    <p>Membros cadastrados</p>
-  </article>
-  <article>
-    <span>Eventos</span>
-    <strong>12</strong>
-    <p>Eventos ativos</p>
-  </article>
-  <article>
-    <span>Avisos</span>
-    <strong>7</strong>
-    <p>Publicações recentes</p>
-  </article>
-</section>
+  <div class="stats-grid">
 
+    <div class="stat-card">
+      <div class="icon">
+        <i class="bi bi-people-fill"></i>
+      </div>
+
+      <h2>{{ activeMembers() }}</h2>
+      <span>Total de Membros Ativos</span>
+    </div>
+
+    <div class="stat-card">
+      <div class="icon">
+        <i class="bi bi-calendar-event-fill"></i>
+      </div>
+
+      <h2>8</h2>
+      <span>Eventos Ativos</span>
+<!--      <small>3 próximos</small>-->
+    </div>
+
+    <div class="stat-card">
+      <div class="icon">
+        <i class="bi bi-bell-fill"></i>
+      </div>
+
+      <h2>15</h2>
+      <span>Avisos Publicados</span>
+<!--      <small>5 esta semana</small>-->
+    </div>
+
+    <div class="stat-card">
+      <div class="icon">
+        <i class="bi bi-book-fill"></i>
+      </div>
+
+      <h2>42</h2>
+      <span>Devocionais</span>
+<!--      <small>28 páginas</small>-->
+    </div>
+
+  </div>
+
+  <div class="content-grid">
+
+    <div class="activities">
+      <div class="card">
+        <h3>Atividades Recentes</h3>
+        <small>Últimos membros cadastrados</small>
+
+        @for(member of recentMembers(); track member.id) {
+
+          <div class="member-item">
+
+            <div class="avatar">
+              {{ member.name.charAt(0).toUpperCase() }}
+            </div>
+
+            <div class="member-info">
+              <strong>{{ member.name }}</strong>
+            </div>
+
+            <small>
+              {{ member.createdAt | timeAgo }}
+            </small>
+
+          </div>
+
+        }
+
+      </div>
+
+    </div>
+
+    <div class="events">
+
+      <div class="card">
+        <h3>Próximos Eventos</h3>
+
+        <div class="event-item">
+          <div class="date">
+            <span>22</span>
+            <small>Mai</small>
+          </div>
+
+          <div>
+            <strong>Culto de Celebração</strong>
+            <p>19:00</p>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>
