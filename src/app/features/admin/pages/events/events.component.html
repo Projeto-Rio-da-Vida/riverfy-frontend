@@ -1,25 +1,3 @@
-<!--<div class="events-container">-->
-
-<!--  <header class="events-header">-->
-
-<!--    <div>-->
-<!--      <h2>Eventos cadastrados</h2>-->
-
-<!--      <p>-->
-<!--        {{ events.length }}-->
-<!--        eventos encontrados-->
-<!--      </p>-->
-<!--    </div>-->
-
-<!--  </header>-->
-
-<!--  <app-entity-table-->
-<!--    [data]="events"-->
-<!--    [columns]="columns"-->
-<!--    [loading]="false">-->
-<!--  </app-entity-table>-->
-
-<!--</div>-->
 <div>
 
   <div class="page-header">
@@ -34,12 +12,26 @@
     </button>
   </div>
 
-  <div class="events-grid">
+  <div *ngIf="errorMessage" class="error-message">
+    {{ errorMessage }}
+  </div>
+
+  <div *ngIf="loading && !hasLoadedEvents" class="loading-state" aria-label="Carregando eventos">
+    <span class="spinner"></span>
+  </div>
+
+  <div *ngIf="hasLoadedEvents && events.length === 0" class="empty-state">
+    Nenhum evento encontrado.
+  </div>
+
+  <div class="events-grid" *ngIf="hasLoadedEvents && events.length > 0">
 
     <div class="event-card" *ngFor="let event of events">
 
       <div class="event-banner">
-        <span>{{ event.icon }}</span>
+        <img
+          [src]="event.bannerUrl || defaultBannerUrl"
+          alt="Evento">
       </div>
 
       <div class="event-content">
@@ -68,11 +60,14 @@
         <div class="card-footer">
 
           <button class="edit-btn" (click)="editEvent(event)">
-            ✏️ Editar
+            Editar
           </button>
 
-          <button class="delete-btn" (click)="deleteEvent(event)">
-            🗑️
+          <button
+            class="delete-btn"
+            (click)="deleteEvent(event)"
+            [disabled]="deletingEventId === event.id">
+            <i class="bi bi-trash-fill"></i>
           </button>
 
         </div>
@@ -81,6 +76,36 @@
 
     </div>
 
+  </div>
+
+  <div class="pagination" *ngIf="hasLoadedEvents">
+
+    <button
+      type="button"
+      (click)="previousPage()"
+      [disabled]="!canGoToPreviousPage">
+      Anterior
+    </button>
+
+    <button
+      type="button"
+      *ngFor="let page of pages"
+      (click)="goToDisplayPage(page)"
+      [class.active]="page === displayCurrentPage"
+      [disabled]="loading">
+      {{ page }}
+    </button>
+
+    <button
+      type="button"
+      (click)="nextPage()"
+      [disabled]="!canGoToNextPage">
+      Próxima
+    </button>
+
+    <span>
+      Página {{ displayCurrentPage }} de {{ displayTotalPages }}
+    </span>
   </div>
 
 </div>

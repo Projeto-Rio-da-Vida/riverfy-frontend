@@ -9,9 +9,13 @@ export interface User {
   email: string;
   role: 'ADMIN' | 'USER';
   status: 'ACTIVE' | 'INACTIVE';
-  createdAt: Date
+  password?: string;
+  createdAt?: Date;
 }
 
+export type CreateUserRequest = Pick<User, 'name' | 'email' | 'role' | 'status'> & {
+  password: string;
+};
 export type UpdateUserRequest = Pick<User, 'name' | 'email' | 'role' | 'status'>;
 
 export interface PageMetadata {
@@ -82,6 +86,14 @@ export class UserService {
     return this.http.put<void>(
       `${this.API}/${id}/deactivate`,
       {}
+    );
+  }
+
+  create(user: CreateUserRequest): Observable<User> {
+
+    return this.http.post<User>(
+      this.API,
+      user
     );
   }
 

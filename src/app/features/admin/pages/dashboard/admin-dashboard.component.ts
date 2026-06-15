@@ -1,6 +1,5 @@
 import {Component, signal} from '@angular/core';
 import {User, UserService} from '../../../../core/services/users.service';
-import {DatePipe} from '@angular/common';
 import {TimeAgoPipe} from '../../../../shared/pipes/time-ago.pipe';
 
 @Component({
@@ -16,6 +15,8 @@ export class AdminDashboardComponent {
 
   activeMembers = signal<number>(0);
   recentMembers = signal<User[]>([]);
+  // nextEvents = signal<Events[]>([]);
+  // notice = signal<Notice[]>([]);
 
   constructor(private userService: UserService) {
   }
@@ -42,5 +43,22 @@ export class AdminDashboardComponent {
       });
   }
 
+  loadEvents(): void {
+    this.userService.getRecentMembers()
+      .subscribe({
+        next: (count) => {
+          this.recentMembers.set(count);
+        }
+      });
+  }
+
+  loadNotices(): void {
+    this.userService.getRecentMembers()
+      .subscribe({
+        next: (count) => {
+          this.recentMembers.set(count);
+        }
+      });
+  }
 }
 

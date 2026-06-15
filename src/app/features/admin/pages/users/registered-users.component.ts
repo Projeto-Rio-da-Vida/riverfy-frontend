@@ -7,12 +7,13 @@ import Swal from 'sweetalert2';
 
 import { AuthService } from '../../../../core/services/auth.service';
 import { EditUserComponent } from './edit-user/edit-user.component';
-import { PageResponse, UpdateUserRequest, User, UserService } from '../../../../core/services/users.service';
+import { CreateUserRequest, PageResponse, UpdateUserRequest, User, UserService } from '../../../../core/services/users.service';
+import {CreateUserComponent} from './create-user/create-user.component';
 
 @Component({
   selector: 'app-registered-users',
   standalone: true,
-  imports: [CommonModule, FormsModule, EditUserComponent],
+  imports: [CommonModule, FormsModule, EditUserComponent, CreateUserComponent],
   templateUrl: './registered-users.component.html',
   styleUrls: ['./registered-users.component.css']
 })
@@ -26,6 +27,8 @@ export class RegisteredUsersComponent implements OnInit, OnDestroy {
   selectedActionUser: User | null = null;
   editingUser: User | null = null;
   editSaving = false;
+  creatingUser = false;
+  createSaving = false;
   actionMenuPosition = {
     top: 0,
     left: 0
@@ -172,6 +175,48 @@ export class RegisteredUsersComponent implements OnInit, OnDestroy {
       top: rect.bottom + 6,
       left: Math.max(12, rect.right - menuWidth)
     };
+  }
+
+  openCreateUser(): void {
+    this.closeOpenMenu();
+    this.creatingUser = true;
+  }
+
+  closeCreateUser(): void {
+
+    if (this.createSaving) {
+      return;
+    }
+
+    this.creatingUser = false;
+  }
+
+  createUser(data: CreateUserRequest): void {
+
+    this.createSaving = true;
+    this.errorMessage = '';
+
+    this.userService.create(data)
+      .pipe(
+        finalize(() => {
+          this.createSaving = false;
+          this.changeDetectorRef.detectChanges();
+        })
+      )
+      .subscribe({
+        next: () => {
+
+          this.creatingUser = false;
+
+          this.loadUsers();
+
+          this.showSuccessToast('Usuário criado com sucesso');
+        },
+        error: (error) => {
+          console.error(error);
+          this.errorMessage = 'Não foi possível criar o usuário.';
+        }
+      });
   }
 
   activateUser(user: User): void {

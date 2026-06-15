@@ -23,7 +23,7 @@
       [attr.title]="isCollapsed ? item.label : null"
       (click)="navigate.emit()"
     >
-      <span class="menu-icon material-icons" aria-hidden="true">{{ item.icon }}</span>
+      <i class="{{ item.icon }}"></i>
       <span class="menu-label">{{ item.label }}</span>
     </a>
   </nav>

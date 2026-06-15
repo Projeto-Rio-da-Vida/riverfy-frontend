@@ -1,0 +1,152 @@
+<section class="notices-container">
+
+  <header class="notices-header">
+    <div>
+      <h2>Avisos</h2>
+      <p>{{ totalElements }} {{ totalElements === 1 ? 'aviso cadastrado' : 'avisos cadastrados' }}</p>
+    </div>
+
+    <button
+      type="button"
+      class="create-notice-button"
+      (click)="openCreateNotice()">
+      <span class="material-icons" aria-hidden="true">add_alert</span>
+      Novo Aviso
+    </button>
+  </header>
+
+  <div *ngIf="errorMessage" class="error-message">
+    {{ errorMessage }}
+  </div>
+
+  <div *ngIf="loading && !hasLoadedNotices" class="loading-state" aria-label="Carregando avisos">
+    <span class="spinner"></span>
+  </div>
+
+  <div *ngIf="hasLoadedNotices" class="notices-list">
+    <article *ngFor="let notice of notices" class="notice-row">
+      <time class="notice-date" [attr.datetime]="notice.data">
+        <span>{{ notice.data | date: 'dd' }}</span>
+        <strong>{{ notice.data | date: 'MMM' }}</strong>
+        <small>{{ notice.data | date: 'yyyy' }}</small>
+      </time>
+
+      <div class="notice-content">
+        <h3>{{ notice.titulo }}</h3>
+        <p>{{ notice.descricao }}</p>
+      </div>
+
+      <div class="notice-actions">
+        <button
+          type="button"
+          class="edit-button"
+          (click)="openEditNotice(notice)"
+          [disabled]="actionLoadingId === notice.id">
+          Editar
+        </button>
+
+        <button
+          type="button"
+          class="delete-button"
+          aria-label="Excluir aviso"
+          (click)="deleteNotice(notice)"
+          [disabled]="actionLoadingId === notice.id">
+          <i class="bi bi-trash-fill" aria-hidden="true"></i>
+        </button>
+      </div>
+    </article>
+
+    <div *ngIf="notices.length === 0" class="empty-state">
+      Nenhum aviso encontrado.
+    </div>
+  </div>
+
+  <div *ngIf="hasLoadedNotices" class="pagination">
+    <button
+      type="button"
+      (click)="previousPage()"
+      [disabled]="!canGoToPreviousPage">
+      Anterior
+    </button>
+
+    <span>
+      Página {{ displayCurrentPage }} de {{ displayTotalPages }}
+    </span>
+
+    <button
+      type="button"
+      (click)="nextPage()"
+      [disabled]="!canGoToNextPage">
+      Próxima
+    </button>
+  </div>
+
+  <div
+    *ngIf="creatingNotice || editingNotice"
+    class="dialog-backdrop"
+    (click)="closeDialog()">
+    <section
+      class="dialog"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="notice-dialog-title"
+      (click)="$event.stopPropagation()">
+      <header class="dialog-header">
+        <div>
+          <h3 id="notice-dialog-title">
+            {{ editingNotice ? 'Editar aviso' : 'Novo aviso' }}
+          </h3>
+          <p>Preencha título, descrição e data do aviso.</p>
+        </div>
+
+        <button
+          type="button"
+          class="icon-button"
+          aria-label="Fechar formulário"
+          (click)="closeDialog()"
+          [disabled]="saving">
+          ×
+        </button>
+      </header>
+
+      <form [formGroup]="form" (ngSubmit)="submit()" class="notice-form">
+        <label class="form-field">
+          <span>Título</span>
+          <input type="text" formControlName="titulo" placeholder="Título do aviso">
+          <small *ngIf="hasError('titulo')">Informe um título com pelo menos 3 caracteres.</small>
+        </label>
+
+        <label class="form-field">
+          <span>Descrição</span>
+          <textarea rows="4" formControlName="descricao" placeholder="Descrição do aviso"></textarea>
+          <small *ngIf="hasError('descricao')">Informe uma descrição com pelo menos 5 caracteres.</small>
+        </label>
+
+        <label class="form-field">
+          <span>Data</span>
+          <input type="date" formControlName="data">
+          <small *ngIf="hasError('data')">Informe uma data.</small>
+        </label>
+
+        <footer class="dialog-actions">
+          <button
+            type="button"
+            class="secondary-button"
+            (click)="closeDialog()"
+            [disabled]="saving">
+            Cancelar
+          </button>
+
+          <button
+            type="submit"
+            class="primary-button"
+            [disabled]="saving || form.invalid">
+            <span *ngIf="saving" class="button-spinner"></span>
+            {{ saving ? 'Salvando' : (editingNotice ? 'Salvar alterações' : 'Criar aviso') }}
+          </button>
+        </footer>
+      </form>
+    </section>
+  </div>
+
+</section>

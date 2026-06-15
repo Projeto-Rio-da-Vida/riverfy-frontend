@@ -5,6 +5,14 @@
       <h2>Usuários cadastrados</h2>
       <p>{{ totalElements }} {{ totalElements === 1 ? 'usuário encontrado' : 'usuários encontrados' }}</p>
     </div>
+    <button
+      *ngIf="isAdmin"
+      type="button"
+      class="create-user-button"
+      (click)="openCreateUser()">
+      <span class="material-icons">person_add</span>
+      Novo Usuário
+    </button>
   </header>
 
   <div class="users-toolbar">
@@ -185,5 +193,12 @@
     (close)="closeEditUser()"
     (save)="saveEditedUser($event)">
   </app-edit-user>
+
+  <app-create-user
+    *ngIf="creatingUser"
+    [saving]="createSaving"
+    (close)="closeCreateUser()"
+    (save)="createUser($event)">
+  </app-create-user>
 
 </div>

@@ -2,6 +2,7 @@ import { Routes } from '@angular/router';
 import { AdminPlaceholderComponent } from '../pages/placeholder/admin-placeholder.component';
 import {RegisteredUsersComponent} from '../pages/users/registered-users.component';
 import {EventsComponent} from '../pages/events/events.component';
+import { NoticesComponent } from '../pages/notices/notices.component';
 
 export const ADMIN_ROUTES: Routes = [
   {
@@ -19,7 +20,7 @@ export const ADMIN_ROUTES: Routes = [
   },
   {
     path: 'notice',
-    component: AdminPlaceholderComponent
+    component: NoticesComponent
   },
   {
     path: 'devocional',
@@ -35,4 +36,3 @@ export const ADMIN_ROUTES: Routes = [
     pathMatch: 'full'
   }
 ];
-

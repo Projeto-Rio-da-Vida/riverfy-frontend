@@ -22,6 +22,7 @@ describe('RegisteredUsersComponent', () => {
   let userServiceMock: {
     getUsers: ReturnType<typeof vi.fn>;
     updateUser: ReturnType<typeof vi.fn>;
+    create: ReturnType<typeof vi.fn>;
     activateUser: ReturnType<typeof vi.fn>;
     deactivateUser: ReturnType<typeof vi.fn>;
     deleteUser: ReturnType<typeof vi.fn>;
@@ -31,12 +32,15 @@ describe('RegisteredUsersComponent', () => {
     userServiceMock = {
       getUsers: vi.fn((page = 0, size = 10) => of({
         content: [],
-        totalElements: 25,
-        totalPages: 3,
-        size,
-        number: page
+        page: {
+          totalElements: 25,
+          totalPages: 3,
+          size,
+          number: page
+        }
       })),
       updateUser: vi.fn(() => of({})),
+      create: vi.fn(() => of({})),
       activateUser: vi.fn(() => of(undefined)),
       deactivateUser: vi.fn(() => of(undefined)),
       deleteUser: vi.fn(() => of(undefined))

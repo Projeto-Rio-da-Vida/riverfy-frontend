@@ -42,8 +42,8 @@
   align-items: center;
   justify-content: center;
   border-radius: 50%;
-  background: #e6fffb;
-  color: #0f766e;
+  background: linear-gradient(135deg, #8fb7db, #6a9ec9);
+  color: white;
   font-size: 14px;
   font-weight: 800;
 }
@@ -169,14 +169,14 @@
 
 .primary-button {
   border: 1px solid #0f766e;
-  background: #0f766e;
+  background: linear-gradient(135deg, #0f766e, #0f766e);
   color: #ffffff;
 }
 
 .secondary-button {
-  border: 1px solid #cfd4dc;
+  border: 1px solid #c02828;
   background: #ffffff;
-  color: #344054;
+  color: #c02828;
 }
 
 .button-spinner {
