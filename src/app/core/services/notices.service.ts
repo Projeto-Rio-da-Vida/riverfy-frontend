@@ -1,16 +1,23 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { Observable, of } from 'rxjs';
+import { Observable } from 'rxjs';
 
 export interface Notice {
   id: number;
-  titulo: string;
-  descricao: string;
-  data: string;
+  name: string;
+  description: string;
+  date: string;
+  active?: boolean;
 }
 
-export type CreateNoticeRequest = Pick<Notice, 'titulo' | 'descricao' | 'data'>;
-export type UpdateNoticeRequest = Pick<Notice, 'titulo' | 'descricao' | 'data'>;
+export interface CreateNoticeRequest {
+  name: string;
+  description: string;
+  date: string;
+  active: boolean;
+}
+
+export type UpdateNoticeRequest = CreateNoticeRequest;
 
 export interface NoticePageMetadata {
   size: number;
@@ -21,7 +28,11 @@ export interface NoticePageMetadata {
 
 export interface NoticePageResponse<T> {
   content: T[];
-  page: NoticePageMetadata;
+  page?: NoticePageMetadata;
+  size?: number;
+  number?: number;
+  totalElements?: number;
+  totalPages?: number;
 }
 
 @Injectable({
@@ -29,7 +40,7 @@ export interface NoticePageResponse<T> {
 })
 export class NoticesService {
 
-  private readonly API = 'http://localhost:8080/notice';
+  private readonly API = 'http://localhost:8080/notices';
 
   constructor(
     private readonly http: HttpClient
@@ -40,100 +51,18 @@ export class NoticesService {
     size: number = 8
   ): Observable<NoticePageResponse<Notice>> {
 
-    const allNotices: Notice[] = [
-      {
-        id: 1,
-        titulo: 'Mudança no horário das missas',
-        descricao: 'A partir do próximo domingo, a missa da noite será às 19h.',
-        data: '2026-06-15'
-      },
-      {
-        id: 2,
-        titulo: 'Inscrições para catequese',
-        descricao: 'Estão abertas as inscrições para novas turmas de catequese.',
-        data: '2026-06-16'
-      },
-      {
-        id: 3,
-        titulo: 'Campanha do agasalho',
-        descricao: 'Doe roupas e cobertores para famílias em situação de vulnerabilidade.',
-        data: '2026-06-17'
-      },
-      {
-        id: 4,
-        titulo: 'Encontro de casais',
-        descricao: 'Participe do encontro especial para casais no próximo sábado.',
-        data: '2026-06-18'
-      },
-      {
-        id: 5,
-        titulo: 'Retiro espiritual',
-        descricao: 'Inscrições abertas para o retiro espiritual de julho.',
-        data: '2026-06-19'
-      },
-      {
-        id: 6,
-        titulo: 'Mutirão de limpeza',
-        descricao: 'Ajude na organização e limpeza da igreja.',
-        data: '2026-06-20'
-      },
-      {
-        id: 7,
-        titulo: 'Grupo de jovens',
-        descricao: 'Novo encontro do grupo de jovens nesta sexta-feira.',
-        data: '2026-06-21'
-      },
-      {
-        id: 8,
-        titulo: 'Festa da padroeira',
-        descricao: 'Confira a programação completa da festa da padroeira.',
-        data: '2026-06-22'
-      },
-      {
-        id: 9,
-        titulo: 'Curso de batismo',
-        descricao: 'Formação obrigatória para pais e padrinhos.',
-        data: '2026-06-23'
-      },
-      {
-        id: 10,
-        titulo: 'Adoração ao Santíssimo',
-        descricao: 'Momento de oração e reflexão todas as quintas-feiras.',
-        data: '2026-06-24'
-      }
-    ];
+    const safePage = this.normalizePage(page);
+    const safeSize = this.normalizeSize(size);
 
-    const start = page * size;
-    const end = start + size;
+    const params = new HttpParams()
+      .set('page', safePage.toString())
+      .set('size', safeSize.toString());
 
-    return of({
-      content: allNotices.slice(start, end),
-      page: {
-        size,
-        number: page,
-        totalElements: allNotices.length,
-        totalPages: Math.ceil(allNotices.length / size)
-      }
-    });
+    return this.http.get<NoticePageResponse<Notice>>(
+      `${this.API}/search`,
+      { params }
+    );
   }
-
-  // getNotices(
-  //   page: number = 0,
-  //   size: number = 8
-  // ): Observable<NoticePageResponse<Notice>> {
-  //
-  //   const safePage = this.normalizePage(page);
-  //   const safeSize = this.normalizeSize(size);
-  //
-  //   const params = new HttpParams()
-  //     .set('page', safePage.toString())
-  //     .set('size', safeSize.toString());
-  //
-  //   return this.http.get<NoticePageResponse<Notice>>(
-  //     this.API,
-  //     { params }
-  //   );
-  // }
 
   create(data: CreateNoticeRequest): Observable<Notice> {
 
@@ -177,5 +106,11 @@ export class NoticesService {
     return Number.isFinite(numericSize) && numericSize > 0
       ? Math.floor(numericSize)
       : 8;
+  }
+
+  getNoticeCount(): Observable<number> {
+    return this.http.get<number>(
+      `${this.API}/count`
+    );
   }
 }

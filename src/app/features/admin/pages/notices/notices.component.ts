@@ -42,9 +42,10 @@ export class NoticesComponent implements OnInit {
   totalElements = 0;
 
   readonly form = this.formBuilder.nonNullable.group({
-    titulo: ['', [Validators.required, Validators.minLength(3)]],
-    descricao: ['', [Validators.required, Validators.minLength(5)]],
-    data: ['', [Validators.required]]
+    name: ['', [Validators.required, Validators.minLength(3)]],
+    description: ['', [Validators.required, Validators.minLength(5)]],
+    date: ['', [Validators.required]],
+    active: [true, [Validators.required]]
   });
 
   constructor(
@@ -117,10 +118,12 @@ export class NoticesComponent implements OnInit {
       )
       .subscribe({
         next: (response: NoticePageResponse<Notice>) => {
+          const pageMetadata = this.getPageMetadata(response, requestedPage);
+
           this.notices = response.content;
-          this.totalPages = this.normalizeTotalPages(response.page.totalPages);
-          this.totalElements = this.normalizeTotalElements(response.page.totalElements);
-          this.currentPage = this.normalizePage(response.page.number ?? requestedPage);
+          this.totalPages = pageMetadata.totalPages;
+          this.totalElements = pageMetadata.totalElements;
+          this.currentPage = pageMetadata.number;
           this.hasLoadedNotices = true;
         },
         error: (error) => {
@@ -137,9 +140,10 @@ export class NoticesComponent implements OnInit {
     this.editingNotice = null;
     this.errorMessage = '';
     this.form.reset({
-      titulo: '',
-      descricao: '',
-      data: this.getTodayInputDate()
+      name: '',
+      description: '',
+      date: this.getTodayInputDate(),
+      active: true
     });
   }
 
@@ -149,9 +153,10 @@ export class NoticesComponent implements OnInit {
     this.creatingNotice = false;
     this.errorMessage = '';
     this.form.reset({
-      titulo: notice.titulo,
-      descricao: notice.descricao,
-      data: this.toDateInputValue(notice.data)
+      name: notice.name,
+      description: notice.description,
+      date: this.toDateInputValue(notice.date),
+      active: notice.active ?? true
     });
   }
 
@@ -164,9 +169,10 @@ export class NoticesComponent implements OnInit {
     this.creatingNotice = false;
     this.editingNotice = null;
     this.form.reset({
-      titulo: '',
-      descricao: '',
-      data: ''
+      name: '',
+      description: '',
+      date: '',
+      active: true
     });
   }
 
@@ -231,6 +237,15 @@ export class NoticesComponent implements OnInit {
     const control = this.form.controls[field];
 
     return control.invalid && (control.dirty || control.touched);
+  }
+
+  getActiveLabel(active: boolean | undefined): string {
+
+    if (active === undefined) {
+      return 'Sem status';
+    }
+
+    return active ? 'Ativo' : 'Inativo';
   }
 
   private createNotice(payload: CreateNoticeRequest): void {
@@ -304,14 +319,40 @@ export class NoticesComponent implements OnInit {
     this.loadNotices(safePage);
   }
 
+  private getPageMetadata(
+    response: NoticePageResponse<Notice>,
+    requestedPage: number
+  ): {
+    number: number;
+    totalElements: number;
+    totalPages: number;
+  } {
+
+    const totalElements = this.normalizeTotalElements(
+      response.page?.totalElements ?? response.totalElements ?? response.content.length
+    );
+    const totalPages = this.normalizeTotalPages(
+      response.page?.totalPages
+        ?? response.totalPages
+        ?? (totalElements > 0 ? Math.ceil(totalElements / this.pageSize) : 0)
+    );
+
+    return {
+      number: this.normalizePage(response.page?.number ?? response.number ?? requestedPage),
+      totalElements,
+      totalPages
+    };
+  }
+
   private buildPayload(): CreateNoticeRequest {
 
     const value = this.form.getRawValue();
 
     return {
-      titulo: value.titulo.trim(),
-      descricao: value.descricao.trim(),
-      data: value.data
+      name: value.name.trim(),
+      description: value.description.trim(),
+      date: value.date,
+      active: value.active
     };
   }
 

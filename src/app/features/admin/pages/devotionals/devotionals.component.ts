@@ -1,15 +1,16 @@
 import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { finalize } from 'rxjs';
+import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
+import { debounceTime, finalize } from 'rxjs';
 import Swal from 'sweetalert2';
 
 import {
   Devotional,
   DevotionalPageResponse,
+  DevotionalSearchParams,
   DevotionalService,
-  CreateDevotionalRequest,
-  UpdateDevotionalRequest
+  DevotionalStatus
 } from '../../../../core/services/devotional.service';
 
 @Component({
@@ -21,264 +22,283 @@ import {
 })
 export class DevotionalsComponent implements OnInit {
 
-  private readonly fb = inject(FormBuilder);
+  private readonly formBuilder = inject(FormBuilder);
 
   devotionals: Devotional[] = [];
-
   loading = false;
-  saving = false;
   hasLoadedDevotionals = false;
-
-  creatingDevotional = false;
-  editingDevotional: Devotional | null = null;
-
   errorMessage = '';
   actionLoadingId: number | null = null;
+  devotionalPendingDeletion: Devotional | null = null;
 
   currentPage = 0;
-  pageSize = 6;
-
+  readonly pageSize = 8;
   totalPages = 0;
   totalElements = 0;
 
-  readonly form = this.fb.nonNullable.group({
-    titulo: ['', [Validators.required, Validators.minLength(3)]],
-    texto: ['', [Validators.required, Validators.minLength(20)]],
-    dataPublicacao: ['', Validators.required]
+  readonly filtersForm = this.formBuilder.nonNullable.group({
+    search: [''],
+    status: ['' as DevotionalStatus | ''],
+    sort: ['createdAt,desc' as DevotionalSearchParams['sort']]
   });
 
+  readonly statusLabels: Record<DevotionalStatus, string> = {
+    DRAFT: 'Rascunho',
+    PUBLISHED: 'Publicado',
+    ARCHIVED: 'Arquivado'
+  };
+
   constructor(
-    private devotionalService: DevotionalService,
-    private cdr: ChangeDetectorRef
+    private readonly devotionalService: DevotionalService,
+    private readonly router: Router,
+    private readonly changeDetectorRef: ChangeDetectorRef
   ) {}
 
   ngOnInit(): void {
+
     this.loadDevotionals();
-  }
 
-  get displayCurrentPage(): number {
-    return this.currentPage + 1;
-  }
-
-  get displayTotalPages(): number {
-    return this.totalPages;
+    this.filtersForm.valueChanges
+      .pipe(debounceTime(300))
+      .subscribe(() => this.loadDevotionals(0));
   }
 
   get canGoToPreviousPage(): boolean {
-    return this.currentPage > 0;
+
+    return !this.loading && this.normalizePage(this.currentPage) > 0;
   }
 
   get canGoToNextPage(): boolean {
-    return this.currentPage < this.totalPages - 1;
+
+    if (this.loading) {
+      return false;
+    }
+
+    const currentPage = this.normalizePage(this.currentPage);
+    const totalPages = this.normalizeTotalPages(this.totalPages);
+
+    if (totalPages > 0) {
+      return currentPage < totalPages - 1;
+    }
+
+    return this.devotionals.length === this.pageSize;
+  }
+
+  get displayCurrentPage(): number {
+
+    return this.normalizeTotalPages(this.totalPages) === 0
+      ? 0
+      : this.normalizePage(this.currentPage) + 1;
+  }
+
+  get displayTotalPages(): number {
+
+    return this.normalizeTotalPages(this.totalPages);
   }
 
   loadDevotionals(page: number = this.currentPage): void {
 
+    const requestedPage = this.normalizePage(page);
+
     this.loading = true;
-    this.currentPage = page;
+    this.errorMessage = '';
+    this.currentPage = requestedPage;
 
     this.devotionalService
-      .getDevotionals(page, this.pageSize)
+      .getDevotionals({
+        ...this.filtersForm.getRawValue(),
+        page: requestedPage,
+        size: this.pageSize
+      })
       .pipe(
         finalize(() => {
           this.loading = false;
-          this.cdr.detectChanges();
+          this.changeDetectorRef.detectChanges();
         })
       )
       .subscribe({
         next: (response: DevotionalPageResponse<Devotional>) => {
+          const pageMetadata = this.getPageMetadata(response, requestedPage);
 
           this.devotionals = response.content;
-
-          this.totalPages = response.page.totalPages;
-          this.totalElements = response.page.totalElements;
-          this.currentPage = response.page.number;
-
+          this.totalPages = pageMetadata.totalPages;
+          this.totalElements = pageMetadata.totalElements;
+          this.currentPage = pageMetadata.number;
           this.hasLoadedDevotionals = true;
         },
-        error: () => {
-          this.errorMessage =
-            'Não foi possível carregar os devocionais.';
+        error: (error) => {
+          console.error(error);
+          this.errorMessage = 'Não foi possível carregar os devocionais.';
+          this.hasLoadedDevotionals = true;
         }
       });
   }
 
-  openCreateDevotional(): void {
+  goToCreate(): void {
 
-    this.creatingDevotional = true;
-    this.editingDevotional = null;
-
-    this.form.reset({
-      titulo: '',
-      texto: '',
-      dataPublicacao: new Date()
-        .toISOString()
-        .substring(0, 10)
-    });
+    this.router.navigate(['/admin/devotionals/new']);
   }
 
-  openEditDevotional(devotional: Devotional): void {
+  viewDevotional(devotional: Devotional): void {
 
-    this.editingDevotional = devotional;
-
-    this.form.reset({
-      titulo: devotional.titulo,
-      texto: devotional.texto,
-      dataPublicacao:
-        devotional.dataPublicacao.substring(0, 10)
-    });
+    this.router.navigate(['/admin/devotionals', devotional.id]);
   }
 
-  closeDialog(): void {
+  editDevotional(devotional: Devotional): void {
 
-    this.creatingDevotional = false;
-    this.editingDevotional = null;
-
-    this.form.reset();
+    this.router.navigate(['/admin/devotionals', devotional.id, 'edit']);
   }
 
-  submit(): void {
+  openDeleteDialog(devotional: Devotional): void {
 
-    if (this.form.invalid) {
-      this.form.markAllAsTouched();
+    this.devotionalPendingDeletion = devotional;
+    this.errorMessage = '';
+  }
+
+  closeDeleteDialog(): void {
+
+    if (this.actionLoadingId !== null) {
       return;
     }
 
-    const payload = this.buildPayload();
+    this.devotionalPendingDeletion = null;
+  }
 
-    if (this.editingDevotional) {
+  confirmDeleteDevotional(): void {
 
-      this.updateDevotional(
-        this.editingDevotional.id,
-        payload
-      );
-
+    if (!this.devotionalPendingDeletion) {
       return;
     }
 
-    this.createDevotional(payload);
-  }
-
-  createDevotional(
-    payload: CreateDevotionalRequest
-  ): void {
-
-    this.saving = true;
+    this.actionLoadingId = this.devotionalPendingDeletion.id;
+    this.errorMessage = '';
 
     this.devotionalService
-      .create(payload)
-      .pipe(
-        finalize(() => {
-          this.saving = false;
-        })
-      )
-      .subscribe({
-        next: () => {
-
-          this.closeDialog();
-
-          this.showSuccessToast(
-            'Devocional criado com sucesso'
-          );
-
-          this.loadDevotionals(0);
-        }
-      });
-  }
-
-  updateDevotional(
-    id: number,
-    payload: UpdateDevotionalRequest
-  ): void {
-
-    this.saving = true;
-
-    this.devotionalService
-      .update(id, payload)
-      .pipe(
-        finalize(() => {
-          this.saving = false;
-        })
-      )
-      .subscribe({
-        next: () => {
-
-          this.closeDialog();
-
-          this.showSuccessToast(
-            'Devocional atualizado com sucesso'
-          );
-
-          this.loadDevotionals();
-        }
-      });
-  }
-
-  deleteDevotional(
-    devotional: Devotional
-  ): void {
-
-    this.actionLoadingId = devotional.id;
-
-    this.devotionalService
-      .delete(devotional.id)
+      .delete(this.devotionalPendingDeletion.id)
       .pipe(
         finalize(() => {
           this.actionLoadingId = null;
+          this.changeDetectorRef.detectChanges();
         })
       )
       .subscribe({
         next: () => {
+          this.devotionalPendingDeletion = null;
 
-          this.showSuccessToast(
-            'Devocional removido com sucesso'
-          );
+          if (this.devotionals.length === 1 && this.currentPage > 0) {
+            this.currentPage--;
+          }
 
+          this.showSuccessToast('Devocional excluído com sucesso');
           this.loadDevotionals();
+        },
+        error: (error) => {
+          console.error(error);
+          this.errorMessage = 'Não foi possível excluir o devocional.';
         }
       });
   }
 
   previousPage(): void {
-    this.loadDevotionals(this.currentPage - 1);
+
+    this.goToPage(this.currentPage - 1);
   }
 
   nextPage(): void {
-    this.loadDevotionals(this.currentPage + 1);
+
+    this.goToPage(this.currentPage + 1);
   }
 
-  hasError(
-    field: keyof typeof this.form.controls
-  ): boolean {
+  getStatusLabel(status: DevotionalStatus): string {
 
-    const control = this.form.controls[field];
-
-    return control.invalid &&
-      (control.touched || control.dirty);
+    return this.statusLabels[status] ?? status;
   }
 
-  private buildPayload(): CreateDevotionalRequest {
+  getPagesCount(devotional: Devotional): number {
 
-    const value = this.form.getRawValue();
+    return Array.isArray(devotional.pages)
+      ? devotional.pages.length
+      : 0;
+  }
+
+  private goToPage(page: number): void {
+
+    if (this.loading) {
+      return;
+    }
+
+    const safePage = this.normalizePage(page);
+    const totalPages = this.normalizeTotalPages(this.totalPages);
+
+    if (totalPages > 0 && safePage > totalPages - 1) {
+      return;
+    }
+
+    this.loadDevotionals(safePage);
+  }
+
+  private getPageMetadata(
+    response: DevotionalPageResponse<Devotional>,
+    requestedPage: number
+  ): {
+    number: number;
+    totalElements: number;
+    totalPages: number;
+  } {
+
+    const totalElements = this.normalizeTotalElements(
+      response.page?.totalElements ?? response.totalElements ?? response.content.length
+    );
+    const totalPages = this.normalizeTotalPages(
+      response.page?.totalPages
+        ?? response.totalPages
+        ?? (totalElements > 0 ? Math.ceil(totalElements / this.pageSize) : 0)
+    );
 
     return {
-      titulo: value.titulo.trim(),
-      texto: value.texto.trim(),
-      dataPublicacao: value.dataPublicacao
+      number: this.normalizePage(response.page?.number ?? response.number ?? requestedPage),
+      totalElements,
+      totalPages
     };
   }
 
-  private showSuccessToast(
-    message: string
-  ): void {
+  private showSuccessToast(message: string): void {
 
     Swal.fire({
       toast: true,
-      icon: 'success',
       position: 'top-end',
+      icon: 'success',
       title: message,
+      showConfirmButton: false,
       timer: 1800,
-      showConfirmButton: false
+      timerProgressBar: true
     });
+  }
+
+  private normalizePage(page: number): number {
+
+    const numericPage = Number(page);
+
+    return Number.isFinite(numericPage) && numericPage >= 0
+      ? Math.floor(numericPage)
+      : 0;
+  }
+
+  private normalizeTotalPages(totalPages: number): number {
+
+    const numericTotalPages = Number(totalPages);
+
+    return Number.isFinite(numericTotalPages) && numericTotalPages >= 0
+      ? Math.floor(numericTotalPages)
+      : 0;
+  }
+
+  private normalizeTotalElements(totalElements: number): number {
+
+    const numericTotalElements = Number(totalElements);
+
+    return Number.isFinite(numericTotalElements) && numericTotalElements >= 0
+      ? Math.floor(numericTotalElements)
+      : 0;
   }
 }

@@ -1,0 +1,67 @@
+<section class="devotional-detail">
+  <header class="page-header">
+    <div>
+      <span class="breadcrumb">Administração / Devocionais / Visualizar</span>
+      <h2>{{ devotional?.title || 'Devocional' }}</h2>
+      <p>Dados completos e páginas ordenadas pelo número da página.</p>
+    </div>
+
+    <div class="header-actions">
+      <button type="button" class="secondary-button" (click)="back()">
+        <i class="bi bi-arrow-left" aria-hidden="true"></i>
+        Voltar
+      </button>
+
+      <button type="button" class="primary-button" (click)="edit()" [disabled]="!devotional">
+        <i class="bi bi-pencil-square" aria-hidden="true"></i>
+        Editar
+      </button>
+    </div>
+  </header>
+
+  <div *ngIf="errorMessage" class="error-message">
+    {{ errorMessage }}
+  </div>
+
+  <div *ngIf="loading" class="loading-state" aria-label="Carregando devocional">
+    <span class="spinner"></span>
+  </div>
+
+  <ng-container *ngIf="!loading && devotional">
+    <section class="summary-card">
+      <div>
+        <span>ID</span>
+        <strong>#{{ devotional.id }}</strong>
+      </div>
+
+      <div>
+        <span>Status</span>
+        <strong class="status-badge" [ngClass]="'status-' + devotional.status.toLowerCase()">
+          {{ getStatusLabel(devotional.status) }}
+        </strong>
+      </div>
+
+      <div>
+        <span>Páginas</span>
+        <strong>{{ orderedPages.length }}</strong>
+      </div>
+
+      <div>
+        <span>Data de criação</span>
+        <strong>{{ devotional.createdAt ? (devotional.createdAt | date: 'dd/MM/yyyy') : '-' }}</strong>
+      </div>
+    </section>
+
+    <section class="pages-section">
+      <header>
+        <h3>Páginas do Devocional</h3>
+      </header>
+
+      <article *ngFor="let page of orderedPages" class="page-card">
+        <div class="page-number">Página {{ page.pageNumber }}</div>
+        <h4>{{ page.title || 'Sem título' }}</h4>
+        <p>{{ page.text }}</p>
+      </article>
+    </section>
+  </ng-container>
+</section>

@@ -1,19 +1,47 @@
-import {Observable} from 'rxjs';
-import {Injectable} from '@angular/core';
-import {HttpClient, HttpParams} from '@angular/common/http';
+import { Observable } from 'rxjs';
+import { Injectable } from '@angular/core';
+import { HttpClient, HttpParams } from '@angular/common/http';
+
+export type DevotionalStatus = 'DRAFT' | 'PUBLISHED' | 'ARCHIVED';
+
+export interface DevotionalPage {
+  id?: number;
+  title?: string;
+  text: string;
+  pageNumber: number;
+  devotional?: Devotional;
+}
 
 export interface Devotional {
   id: number;
-  titulo: string;
-  texto: string;
-  dataPublicacao: string;
+  title: string;
+  category?: string;
+  coverImageUrl?: string;
+  status: DevotionalStatus;
+  pages: DevotionalPage[];
+  createdAt?: string;
 }
 
-export type CreateDevotionalRequest =
-  Pick<Devotional, 'titulo' | 'texto' | 'dataPublicacao'>;
+export interface DevotionalPayload {
+  title: string;
+  status: DevotionalStatus;
+  pages: DevotionalPagePayload[];
+}
 
-export type UpdateDevotionalRequest =
-  Pick<Devotional, 'titulo' | 'texto' | 'dataPublicacao'>;
+export interface DevotionalPagePayload {
+  id?: number;
+  title?: string;
+  text: string;
+  pageNumber: number;
+}
+
+export interface DevotionalSearchParams {
+  page?: number;
+  size?: number;
+  search?: string;
+  status?: DevotionalStatus | '';
+  sort?: 'createdAt,asc' | 'createdAt,desc';
+}
 
 export interface DevotionalPageMetadata {
   size: number;
@@ -24,7 +52,11 @@ export interface DevotionalPageMetadata {
 
 export interface DevotionalPageResponse<T> {
   content: T[];
-  page: DevotionalPageMetadata;
+  page?: DevotionalPageMetadata;
+  size?: number;
+  number?: number;
+  totalElements?: number;
+  totalPages?: number;
 }
 
 @Injectable({
@@ -32,30 +64,46 @@ export interface DevotionalPageResponse<T> {
 })
 export class DevotionalService {
 
-  private readonly API =
-    'http://localhost:8080/devotional';
+  private readonly API = 'http://localhost:8080/devotionals';
 
   constructor(
     private readonly http: HttpClient
   ) {}
 
-  getDevotionals(
-    page: number = 0,
-    size: number = 6
-  ): Observable<DevotionalPageResponse<Devotional>> {
+  getDevotionals(params: DevotionalSearchParams = {}): Observable<DevotionalPageResponse<Devotional>> {
 
-    const params = new HttpParams()
-      .set('page', page)
-      .set('size', size);
+    let httpParams = new HttpParams()
+      .set('page', this.normalizePage(params.page ?? 0).toString())
+      .set('size', this.normalizeSize(params.size ?? 8).toString());
 
-    return this.http.get<
-      DevotionalPageResponse<Devotional>
-    >(this.API, { params });
+    const search = params.search?.trim();
+
+    if (search) {
+      httpParams = httpParams.set('search', search);
+    }
+
+    if (params.status) {
+      httpParams = httpParams.set('status', params.status);
+    }
+
+    if (params.sort) {
+      httpParams = httpParams.set('sort', params.sort);
+    }
+
+    return this.http.get<DevotionalPageResponse<Devotional>>(
+      `${this.API}/search`,
+      { params: httpParams }
+    );
   }
 
-  create(
-    data: CreateDevotionalRequest
-  ): Observable<Devotional> {
+  getById(id: number): Observable<Devotional> {
+
+    return this.http.get<Devotional>(
+      `${this.API}/${id}`
+    );
+  }
+
+  create(data: DevotionalPayload): Observable<Devotional> {
 
     return this.http.post<Devotional>(
       this.API,
@@ -65,7 +113,7 @@ export class DevotionalService {
 
   update(
     id: number,
-    data: UpdateDevotionalRequest
+    data: DevotionalPayload
   ): Observable<Devotional> {
 
     return this.http.put<Devotional>(
@@ -80,59 +128,28 @@ export class DevotionalService {
       `${this.API}/${id}`
     );
   }
-}
 
-@Injectable({
-  providedIn: 'root'
-})
-export class DevotionalService {
+  private normalizePage(page: number): number {
 
-  private readonly API =
-    'http://localhost:8080/devotional';
+    const numericPage = Number(page);
 
-  constructor(
-    private readonly http: HttpClient
-  ) {}
-
-  getDevotionals(
-    page: number = 0,
-    size: number = 6
-  ): Observable<DevotionalPageResponse<Devotional>> {
-
-    const params = new HttpParams()
-      .set('page', page)
-      .set('size', size);
-
-    return this.http.get<
-      DevotionalPageResponse<Devotional>
-    >(this.API, { params });
+    return Number.isFinite(numericPage) && numericPage >= 0
+      ? Math.floor(numericPage)
+      : 0;
   }
 
-  create(
-    data: CreateDevotionalRequest
-  ): Observable<Devotional> {
+  private normalizeSize(size: number): number {
 
-    return this.http.post<Devotional>(
-      this.API,
-      data
-    );
+    const numericSize = Number(size);
+
+    return Number.isFinite(numericSize) && numericSize > 0
+      ? Math.floor(numericSize)
+      : 8;
   }
 
-  update(
-    id: number,
-    data: UpdateDevotionalRequest
-  ): Observable<Devotional> {
-
-    return this.http.put<Devotional>(
-      `${this.API}/${id}`,
-      data
-    );
-  }
-
-  delete(id: number): Observable<void> {
-
-    return this.http.delete<void>(
-      `${this.API}/${id}`
+  getDevocionalCount(): Observable<number> {
+    return this.http.get<number>(
+      `${this.API}/count`
     );
   }
 }

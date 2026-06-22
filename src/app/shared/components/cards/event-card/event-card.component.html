@@ -1,54 +1,59 @@
-<article class="event-card">
-  <div class="event-cover">
-    <img
-      src="https://images.unsplash.com/photo-1507692049790-de58290a4334?auto=format&fit=crop&w=1100&q=80"
-      alt="Auditorio da igreja durante culto"
-    />
-    <span>Evento em destaque</span>
-  </div>
-
-  <div class="event-body">
-    <div class="event-heading">
-      <div>
-        <span class="eyebrow">Proximo encontro</span>
-        <h2>Culto de Celebração</h2>
-      </div>
-      <button type="button">Confirmar Presença</button>
+@if (eventReady && event) {
+  <article class="event-card">
+    <div class="event-cover">
+      <img
+        src="https://images.unsplash.com/photo-1507692049790-de58290a4334?auto=format&fit=crop&w=1100&q=80"
+        alt="Evento"
+      />
+      <span>Evento em destaque</span>
     </div>
 
-    <div class="event-info">
-      <div>
-        <span aria-hidden="true">◴</span>
-        <p>
-          <strong>Data e hora</strong>
-          Domingo, 19:00
-        </p>
+    <div class="event-body">
+      <div class="event-heading">
+        <div>
+          <span class="eyebrow">Próximo encontro</span>
+          <h2>{{ event.name }}</h2>
+        </div>
+
+        <button type="button">
+          Confirmar Presença
+        </button>
       </div>
-      <div>
-        <span aria-hidden="true">⌖</span>
-        <p>
-          <strong>Local</strong>
-          Templo principal
-        </p>
+
+      <div class="event-info">
+        <div>
+          <span>◴</span>
+          <p>
+            <strong>Data e hora</strong>
+            {{ formatDate(event.date) }}
+          </p>
+        </div>
+
+        <div>
+          <span>⌖</span>
+          <p>
+            <strong>Local</strong>
+            Templo principal
+          </p>
+        </div>
+
+        <div>
+          <span>◉</span>
+          <p>
+            <strong>Confirmados</strong>
+            {{ event.participants.length }} pessoas
+          </p>
+        </div>
       </div>
-      <div>
-        <span aria-hidden="true">◉</span>
-        <p>
-          <strong>Confirmados</strong>
-          128 pessoas
-        </p>
-      </div>
+
+      <p class="description">
+        {{ event.description }}
+      </p>
+
+      <footer>
+        <span>◌</span>
+        <strong>Evento publicado</strong>
+      </footer>
     </div>
-
-    <p class="description">
-      Uma noite de louvor, comunhão e palavra para toda a família. Participe e
-      convide alguém para celebrar conosco.
-    </p>
-
-    <footer>
-      <span aria-hidden="true">◌</span>
-      <strong>2 comentários</strong>
-    </footer>
-  </div>
-</article>
-
+  </article>
+}

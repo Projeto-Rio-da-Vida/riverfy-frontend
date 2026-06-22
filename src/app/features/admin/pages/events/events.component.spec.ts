@@ -10,11 +10,13 @@ describe('EventsComponent', () => {
   let eventsServiceMock: {
     getEvents: ReturnType<typeof vi.fn>;
     deleteEvent: ReturnType<typeof vi.fn>;
+    createEvent: ReturnType<typeof vi.fn>;
+    updateEvent: ReturnType<typeof vi.fn>;
   };
 
   beforeEach(() => {
     eventsServiceMock = {
-      getEvents: vi.fn((page = 0, size = 6) => of({
+      getEvents: vi.fn((page = 0, size = 8) => of({
         content: [],
         page: {
           size,
@@ -23,7 +25,9 @@ describe('EventsComponent', () => {
           totalPages: 0
         }
       })),
-      deleteEvent: vi.fn(() => of(undefined))
+      deleteEvent: vi.fn(() => of(undefined)),
+      createEvent: vi.fn((event) => of({ id: 1, participants: [], ...event })),
+      updateEvent: vi.fn((id, event) => of({ id, participants: [], ...event }))
     };
 
     TestBed.configureTestingModule({
@@ -45,6 +49,30 @@ describe('EventsComponent', () => {
   });
 
   it('should load events from service', () => {
-    expect(eventsServiceMock.getEvents).toHaveBeenCalledWith(0, 6);
+    expect(eventsServiceMock.getEvents).toHaveBeenCalledWith(0, 8);
+  });
+
+  it('should read pagination metadata from root response fields', () => {
+    eventsServiceMock.getEvents.mockReturnValueOnce(of({
+      content: [],
+      size: 8,
+      number: 1,
+      totalElements: 18,
+      totalPages: 3
+    }));
+
+    component.loadEvents(1);
+
+    expect(component.currentPage).toBe(1);
+    expect(component.totalPages).toBe(3);
+    expect(component.totalElements).toBe(18);
+  });
+
+  it('should request the next page when it is available', () => {
+    component.currentPage = 0;
+    component.totalPages = 2;
+    component.nextPage();
+
+    expect(eventsServiceMock.getEvents).toHaveBeenLastCalledWith(1, 8);
   });
 });

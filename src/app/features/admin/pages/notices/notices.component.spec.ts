@@ -29,15 +29,17 @@ describe('NoticesComponent', () => {
       })),
       create: vi.fn(() => of({
         id: 1,
-        titulo: 'Aviso',
-        descricao: 'Descrição',
-        data: '2026-06-15'
+        name: 'Aviso',
+        description: 'Descrição',
+        date: '2026-06-15',
+        active: true
       })),
       update: vi.fn(() => of({
         id: 1,
-        titulo: 'Aviso',
-        descricao: 'Descrição',
-        data: '2026-06-15'
+        name: 'Aviso',
+        description: 'Descrição',
+        date: '2026-06-15',
+        active: true
       })),
       delete: vi.fn(() => of(undefined))
     };
@@ -76,5 +78,21 @@ describe('NoticesComponent', () => {
 
   it('should load notices from service', () => {
     expect(noticesServiceMock.getNotices).toHaveBeenCalledWith(0, 8);
+  });
+
+  it('should read pagination metadata from root response fields', () => {
+    noticesServiceMock.getNotices.mockReturnValueOnce(of({
+      content: [],
+      size: 8,
+      number: 1,
+      totalElements: 18,
+      totalPages: 3
+    }));
+
+    component.loadNotices(1);
+
+    expect(component.currentPage).toBe(1);
+    expect(component.totalPages).toBe(3);
+    expect(component.totalElements).toBe(18);
   });
 });

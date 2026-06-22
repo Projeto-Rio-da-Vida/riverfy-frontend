@@ -1,0 +1,192 @@
+<section class="devotionals-container">
+
+  <header class="devotionals-header">
+    <div>
+      <span class="breadcrumb">Administração / Devocionais</span>
+      <h2>Devocionais</h2>
+      <p>{{ totalElements }} {{ totalElements === 1 ? 'devocional cadastrado' : 'devocionais cadastrados' }}</p>
+    </div>
+
+    <button
+      type="button"
+      class="create-devotional-button"
+      (click)="goToCreate()">
+      <i class="bi bi-journal-plus" aria-hidden="true"></i>
+      Novo Devocional
+    </button>
+  </header>
+
+  <form [formGroup]="filtersForm" class="filters-panel">
+    <label class="filter-field search-field">
+      <span>Buscar</span>
+      <input type="search" formControlName="search" placeholder="Buscar por título">
+    </label>
+
+    <label class="filter-field">
+      <span>Status</span>
+      <select formControlName="status">
+        <option value="">Todos</option>
+        <option value="DRAFT">Rascunho</option>
+        <option value="PUBLISHED">Publicado</option>
+        <option value="ARCHIVED">Arquivado</option>
+      </select>
+    </label>
+
+    <label class="filter-field">
+      <span>Ordenação</span>
+      <select formControlName="sort">
+        <option value="createdAt,desc">Mais recentes</option>
+        <option value="createdAt,asc">Mais antigos</option>
+      </select>
+    </label>
+  </form>
+
+  <div *ngIf="errorMessage" class="error-message">
+    {{ errorMessage }}
+  </div>
+
+  <div *ngIf="loading && !hasLoadedDevotionals" class="loading-state" aria-label="Carregando devocionais">
+    <span class="spinner"></span>
+  </div>
+
+  <div *ngIf="hasLoadedDevotionals" class="table-card">
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Título</th>
+            <th>Status</th>
+            <th>Páginas</th>
+            <th>Ações</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let devotional of devotionals">
+            <td class="id-cell">{{ devotional.id }}</td>
+            <td class="title-cell">{{ devotional.title }}</td>
+            <td>
+              <span class="status-badge" [ngClass]="'status-' + devotional.status.toLowerCase()">
+                {{ getStatusLabel(devotional.status) }}
+              </span>
+            </td>
+            <td>{{ getPagesCount(devotional) }}</td>
+            <td>
+              <div class="row-actions">
+                <button
+                  type="button"
+                  class="icon-action"
+                  title="Visualizar"
+                  aria-label="Visualizar devocional"
+                  (click)="viewDevotional(devotional)">
+                  <i class="bi bi-eye" aria-hidden="true"></i>
+                </button>
+
+                <button
+                  type="button"
+                  class="icon-action"
+                  title="Editar"
+                  aria-label="Editar devocional"
+                  (click)="editDevotional(devotional)">
+                  <i class="bi bi-pencil-square" aria-hidden="true"></i>
+                </button>
+
+                <button
+                  type="button"
+                  class="icon-action danger"
+                  title="Excluir"
+                  aria-label="Excluir devocional"
+                  (click)="openDeleteDialog(devotional)"
+                  [disabled]="actionLoadingId === devotional.id">
+                  <i class="bi bi-trash-fill" aria-hidden="true"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+
+          <tr *ngIf="!loading && devotionals.length === 0">
+            <td colspan="7" class="empty-state">
+              Nenhum devocional encontrado.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div *ngIf="hasLoadedDevotionals" class="pagination">
+    <button
+      type="button"
+      (click)="previousPage()"
+      [disabled]="!canGoToPreviousPage">
+      Anterior
+    </button>
+
+    <span>
+      Página {{ displayCurrentPage }} de {{ displayTotalPages }}
+    </span>
+
+    <button
+      type="button"
+      (click)="nextPage()"
+      [disabled]="!canGoToNextPage">
+      Próxima
+    </button>
+  </div>
+
+  <div
+    *ngIf="devotionalPendingDeletion"
+    class="dialog-backdrop"
+    (click)="closeDeleteDialog()">
+    <section
+      class="dialog confirm-dialog"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="delete-devotional-title"
+      (click)="$event.stopPropagation()">
+      <header class="dialog-header">
+        <div>
+          <h3 id="delete-devotional-title">Excluir devocional</h3>
+          <p>Esta ação não poderá ser desfeita.</p>
+        </div>
+
+        <button
+          type="button"
+          class="icon-button"
+          aria-label="Fechar confirmação"
+          (click)="closeDeleteDialog()"
+          [disabled]="actionLoadingId === devotionalPendingDeletion.id">
+          ×
+        </button>
+      </header>
+
+      <div class="confirm-body">
+        <p>
+          Tem certeza que deseja excluir
+          <strong>{{ devotionalPendingDeletion.title }}</strong>?
+        </p>
+      </div>
+
+      <footer class="dialog-actions confirm-actions">
+        <button
+          type="button"
+          class="secondary-button"
+          (click)="closeDeleteDialog()"
+          [disabled]="actionLoadingId === devotionalPendingDeletion.id">
+          Cancelar
+        </button>
+
+        <button
+          type="button"
+          class="danger-button"
+          (click)="confirmDeleteDevotional()"
+          [disabled]="actionLoadingId === devotionalPendingDeletion.id">
+          <span *ngIf="actionLoadingId === devotionalPendingDeletion.id" class="button-spinner"></span>
+          {{ actionLoadingId === devotionalPendingDeletion.id ? 'Excluindo' : 'Excluir devocional' }}
+        </button>
+      </footer>
+    </section>
+  </div>
+
+</section>

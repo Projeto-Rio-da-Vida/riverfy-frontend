@@ -25,9 +25,8 @@
         <i class="bi bi-calendar-event-fill"></i>
       </div>
 
-      <h2>8</h2>
+      <h2>{{ events() }}</h2>
       <span>Eventos Ativos</span>
-<!--      <small>3 próximos</small>-->
     </div>
 
     <div class="stat-card">
@@ -35,7 +34,7 @@
         <i class="bi bi-bell-fill"></i>
       </div>
 
-      <h2>15</h2>
+      <h2>{{ notice() }}</h2>
       <span>Avisos Publicados</span>
 <!--      <small>5 esta semana</small>-->
     </div>
@@ -45,7 +44,7 @@
         <i class="bi bi-book-fill"></i>
       </div>
 
-      <h2>42</h2>
+      <h2>{{ devocional() }}</h2>
       <span>Devocionais</span>
 <!--      <small>28 páginas</small>-->
     </div>
@@ -88,17 +87,27 @@
       <div class="card">
         <h3>Próximos Eventos</h3>
 
-        <div class="event-item">
-          <div class="date">
-            <span>22</span>
-            <small>Mai</small>
-          </div>
+        @if (loadingEvents()) {
+          <p class="muted-text">Carregando eventos...</p>
+        } @else if (eventsError()) {
+          <p class="error-text">{{ eventsError() }}</p>
+        } @else if (recentEvents().length === 0) {
+          <p class="muted-text">Nenhum evento encontrado.</p>
+        } @else {
+          @for(event of recentEvents(); track event.id) {
+            <div class="event-item">
+              <div class="date">
+                <span>{{ event.date | date: 'dd' }}</span>
+                <small>{{ event.date | date: 'MMM' }}</small>
+              </div>
 
-          <div>
-            <strong>Culto de Celebração</strong>
-            <p>19:00</p>
-          </div>
-        </div>
+              <div class="event-info">
+                <strong>{{ event.name }}</strong>
+                <p>{{ event.date | date: 'HH:mm' }}</p>
+              </div>
+            </div>
+          }
+        }
 
       </div>
 

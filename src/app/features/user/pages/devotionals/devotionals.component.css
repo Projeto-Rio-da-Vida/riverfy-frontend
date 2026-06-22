@@ -1,0 +1,442 @@
+.devotional-shell {
+  width: min(100%, 980px);
+  margin: 0 auto;
+  padding: 4px 0 32px;
+}
+
+.devotional-viewer {
+  display: grid;
+  gap: 22px;
+}
+
+.devotionals-library {
+  margin-top: 26px;
+  padding: 24px;
+  border: 1px solid rgba(139, 191, 235, 0.3);
+  border-radius: 24px;
+  background: rgba(255, 255, 255, 0.86);
+  box-shadow: 0 20px 48px rgba(40, 100, 150, 0.1);
+}
+
+.devotionals-library header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  margin-bottom: 18px;
+}
+
+.library-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.devotionals-library header span,
+.devotional-option span {
+  color: #2476b9;
+  font-size: 0.72rem;
+  font-weight: 850;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.devotionals-library h2 {
+  margin: 6px 0 0;
+  color: #132a44;
+  font-size: 1.35rem;
+  line-height: 1.2;
+  letter-spacing: 0;
+}
+
+.devotionals-library header strong {
+  flex: 0 0 auto;
+  padding: 8px 12px;
+  border-radius: 999px;
+  color: #0f5f9c;
+  background: #e8f5ff;
+  font-size: 0.82rem;
+  white-space: nowrap;
+}
+
+.devotional-list {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(230px, 270px);
+  gap: 12px;
+  overflow-x: auto;
+  padding-bottom: 8px;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+}
+
+.devotional-list::-webkit-scrollbar {
+  display: none;
+}
+
+.devotional-option {
+  min-height: 132px;
+  padding: 16px;
+  border: 1px solid rgba(144, 194, 235, 0.24);
+  border-radius: 18px;
+  background: #f7fbff;
+  text-align: left;
+  cursor: pointer;
+  scroll-snap-align: start;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.devotional-option strong,
+.devotional-option small {
+  display: block;
+}
+
+.devotional-option strong {
+  margin-top: 10px;
+  color: #20344b;
+  font-size: 1rem;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.devotional-option small {
+  margin-top: 12px;
+  color: #627286;
+  font-size: 0.86rem;
+  font-weight: 800;
+}
+
+.devotional-option:hover,
+.devotional-option.active {
+  border-color: rgba(20, 116, 184, 0.36);
+  box-shadow: 0 14px 28px rgba(40, 100, 150, 0.1);
+  transform: translateY(-1px);
+}
+
+.devotional-option.active {
+  background: #e8f5ff;
+}
+
+.devotional-header {
+  padding: 34px;
+  border: 1px solid rgba(137, 186, 229, 0.32);
+  border-radius: 28px;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.98), rgba(234, 247, 255, 0.94));
+  box-shadow: 0 24px 60px rgba(42, 104, 157, 0.12);
+  text-align: center;
+}
+
+.devotional-header span {
+  color: #2476b9;
+  font-size: 0.78rem;
+  font-weight: 850;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.devotional-header h1 {
+  max-width: 760px;
+  margin: 10px auto 0;
+  color: #0f2845;
+  font-size: clamp(2rem, 4vw, 3.35rem);
+  line-height: 1.05;
+  letter-spacing: 0;
+  overflow-wrap: anywhere;
+}
+
+.cover-image {
+  overflow: hidden;
+  min-height: 260px;
+  aspect-ratio: 16 / 7;
+  border-radius: 26px;
+  background: #dff1ff;
+  border: 1px solid rgba(139, 191, 235, 0.28);
+  box-shadow: 0 22px 54px rgba(40, 100, 150, 0.12);
+}
+
+.cover-image img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+
+.page-card,
+.empty-state,
+.loading-state,
+.error-message {
+  border: 1px solid rgba(139, 191, 235, 0.3);
+  border-radius: 24px;
+  background: rgba(255, 255, 255, 0.9);
+  box-shadow: 0 20px 48px rgba(40, 100, 150, 0.1);
+}
+
+.page-card {
+  padding: 28px;
+}
+
+.page-card-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px;
+  padding-bottom: 22px;
+  border-bottom: 1px solid rgba(139, 191, 235, 0.24);
+}
+
+.page-card-header span {
+  color: #2476b9;
+  font-size: 0.72rem;
+  font-weight: 850;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.page-card-header h2 {
+  margin: 6px 0 0;
+  color: #132a44;
+  font-size: clamp(1.35rem, 2.5vw, 2rem);
+  line-height: 1.2;
+  letter-spacing: 0;
+  overflow-wrap: anywhere;
+}
+
+.page-card-header strong {
+  flex: 0 0 auto;
+  padding: 8px 12px;
+  border-radius: 999px;
+  color: #0f5f9c;
+  background: #e8f5ff;
+  font-size: 0.82rem;
+  white-space: nowrap;
+}
+
+.devotional-text {
+  padding-top: 24px;
+}
+
+.devotional-text p {
+  margin: 0;
+  color: #52647d;
+  font-size: 1.04rem;
+  line-height: 1.85;
+}
+
+.devotional-text p + p {
+  margin-top: 18px;
+}
+
+.page-navigation {
+  display: grid;
+  grid-template-columns: minmax(130px, 1fr) auto minmax(130px, 1fr);
+  align-items: center;
+  gap: 18px;
+}
+
+.nav-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 15px;
+  color: #22344b;
+  background: #edf4fa;
+  font-weight: 850;
+  cursor: pointer;
+}
+
+.nav-button:first-child {
+  justify-self: start;
+}
+
+.nav-button:last-child {
+  justify-self: end;
+}
+
+.nav-button.primary {
+  color: #ffffff;
+  background: linear-gradient(135deg, #37a9ff, #1573b7);
+  box-shadow: 0 16px 32px rgba(21, 115, 183, 0.22);
+}
+
+.nav-button:disabled {
+  cursor: default;
+  opacity: 0.48;
+  box-shadow: none;
+}
+
+.page-dots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.dot {
+  width: 10px;
+  height: 10px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: #bdd7ed;
+  cursor: pointer;
+  transition: transform 0.2s ease, width 0.2s ease, background 0.2s ease;
+}
+
+.dot.active {
+  width: 28px;
+  background: #1474b8;
+}
+
+.carousel-controls {
+  display: inline-flex;
+  gap: 8px;
+}
+
+.control-button {
+  width: 40px;
+  height: 40px;
+  display: inline-grid;
+  place-items: center;
+  border: 1px solid rgba(144, 194, 235, 0.24);
+  border-radius: 14px;
+  color: #1474b8;
+  background: #f7fbff;
+  cursor: pointer;
+}
+
+.control-button:hover {
+  border-color: rgba(20, 116, 184, 0.34);
+  box-shadow: 0 10px 22px rgba(40, 100, 150, 0.08);
+}
+
+.dot:focus-visible,
+.nav-button:focus-visible {
+  outline: 3px solid rgba(20, 116, 184, 0.28);
+  outline-offset: 3px;
+}
+
+.loading-state {
+  display: grid;
+  place-items: center;
+  min-height: 260px;
+}
+
+.spinner {
+  width: 34px;
+  height: 34px;
+  border: 3px solid rgba(19, 104, 170, 0.18);
+  border-top-color: #1368aa;
+  border-radius: 50%;
+  animation: spin 0.75s linear infinite;
+}
+
+.empty-state {
+  padding: 42px 24px;
+  text-align: center;
+}
+
+.empty-state.compact {
+  margin-top: 0;
+}
+
+.empty-state h2 {
+  margin: 12px 0 8px;
+  color: #132a44;
+  font-size: 1.4rem;
+}
+
+.empty-state p {
+  margin: 0;
+  color: #617286;
+}
+
+.empty-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 16px;
+  color: #1474b8;
+  background: #e8f5ff;
+  font-size: 1.3rem;
+}
+
+.error-message {
+  padding: 14px 16px;
+  color: #9b2c2c;
+  background: #fff5f5;
+  border-color: rgba(229, 115, 115, 0.35);
+  font-weight: 700;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 760px) {
+  .devotional-header {
+    padding: 26px 20px;
+    border-radius: 22px;
+  }
+
+  .cover-image {
+    min-height: 220px;
+    aspect-ratio: 4 / 3;
+    border-radius: 22px;
+  }
+
+  .page-card {
+    padding: 22px;
+    border-radius: 22px;
+  }
+
+  .page-card-header {
+    flex-direction: column;
+  }
+
+  .page-card-header strong {
+    width: 100%;
+    text-align: center;
+  }
+
+  .page-navigation {
+    grid-template-columns: 1fr;
+  }
+
+  .nav-button,
+  .nav-button:first-child,
+  .nav-button:last-child {
+    width: 100%;
+    justify-self: stretch;
+  }
+
+  .page-dots {
+    order: -1;
+  }
+
+  .devotionals-library {
+    padding: 18px;
+    border-radius: 22px;
+  }
+
+  .devotionals-library header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .library-actions {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .devotionals-library header strong {
+    flex: 1;
+    text-align: center;
+  }
+}

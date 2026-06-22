@@ -22,8 +22,8 @@ export class UserMenuComponent {
   isOpen = false;
 
   readonly menuItems: UserMenuItem[] = [
-    { label: 'Perfil', icon: '◉' },
-    { label: 'Configurações', icon: '⚙' },
+    // { label: 'Perfil', icon: '◉' },
+    // { label: 'Configurações', icon: '⚙' },
     { label: 'Logout', icon: '↪', action: 'logout' }
   ];
 
@@ -33,7 +33,7 @@ export class UserMenuComponent {
   ) {}
 
   get initials(): string {
-    const name = this.user?.name?.trim() || 'João Silva';
+    const name = this.user?.name?.trim() || ' User';
     return name
       .split(' ')
       .slice(0, 2)

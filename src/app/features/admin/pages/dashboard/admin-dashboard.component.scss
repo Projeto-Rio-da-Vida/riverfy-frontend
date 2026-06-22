@@ -138,11 +138,19 @@
 .event-item {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   padding: 15px;
   border-radius: 12px;
   background: #f8fafc;
   margin-bottom: 12px;
+  gap: 14px;
+}
+
+.member-item {
+  justify-content: space-between;
+}
+
+.event-item {
+  justify-content: flex-start;
 }
 
 .avatar {
@@ -184,6 +192,32 @@
 
 .date small {
   color: white;
+}
+
+.event-info {
+  min-width: 0;
+}
+
+.event-info strong,
+.event-info p {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+.event-info p {
+  margin: 4px 0 0;
+  color: #64748b;
+}
+
+.muted-text,
+.error-text {
+  margin: 0;
+  padding: 12px 0;
+  color: #64748b;
+}
+
+.error-text {
+  color: #b91c1c;
 }
 
 @media (max-width: 992px) {

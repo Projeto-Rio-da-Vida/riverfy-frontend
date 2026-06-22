@@ -126,4 +126,10 @@ export class UserService {
       `${this.API}/recent`
     );
   }
+
+  getCurrentUser() {
+    const user = localStorage.getItem('user');
+
+    return user ? JSON.parse(user) : null;
+  }
 }
