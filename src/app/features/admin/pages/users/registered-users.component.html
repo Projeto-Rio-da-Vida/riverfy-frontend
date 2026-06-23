@@ -5,6 +5,14 @@
       <h2>Usuários cadastrados</h2>
       <p>{{ totalElements }} {{ totalElements === 1 ? 'usuário encontrado' : 'usuários encontrados' }}</p>
     </div>
+    <button
+      *ngIf="isAdmin"
+      type="button"
+      class="create-user-button"
+      (click)="openCreateUser()">
+      <span class="material-icons">person_add</span>
+      Novo Usuário
+    </button>
   </header>
 
   <div class="users-toolbar">
@@ -46,6 +54,7 @@
         <th>Usuário</th>
         <th>Email</th>
         <th>Perfil</th>
+        <th>Categorias</th>
         <th>Status</th>
         <th class="actions-column">Ações</th>
       </tr>
@@ -75,6 +84,10 @@
             [class.admin]="user.role === 'ADMIN'">
             {{ formatRole(user.role) }}
           </span>
+        </td>
+
+        <td>
+          <span class="categories-cell">{{ formatCategories(user) }}</span>
         </td>
 
         <td>
@@ -111,7 +124,7 @@
       </tr>
 
       <tr *ngIf="users.length === 0">
-        <td colspan="6" class="empty-state">Nenhum usuário encontrado.</td>
+        <td colspan="7" class="empty-state">Nenhum usuário encontrado.</td>
       </tr>
 
       </tbody>
@@ -181,9 +194,18 @@
   <app-edit-user
     *ngIf="editingUser as userToEdit"
     [user]="userToEdit"
+    [categories]="categories"
     [saving]="editSaving"
     (close)="closeEditUser()"
     (save)="saveEditedUser($event)">
   </app-edit-user>
+
+  <app-create-user
+    *ngIf="creatingUser"
+    [categories]="categories"
+    [saving]="createSaving"
+    (close)="closeCreateUser()"
+    (save)="createUser($event)">
+  </app-create-user>
 
 </div>

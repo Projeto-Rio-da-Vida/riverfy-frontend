@@ -1,0 +1,117 @@
+<section class="events-hero">
+  <div>
+    <span class="eyebrow">Agenda da comunidade</span>
+    <h1>Eventos</h1>
+    <p>Confira os próximos encontros e confirme sua presença nos eventos da igreja.</p>
+  </div>
+</section>
+
+@if (errorMessage) {
+  <div class="error-message" role="alert">
+    {{ errorMessage }}
+  </div>
+}
+
+@if (loading && !hasLoadedEvents) {
+  <div class="loading-state" aria-label="Carregando eventos">
+    <span class="spinner"></span>
+  </div>
+}
+
+@if (hasLoadedEvents && events.length === 0) {
+  <section class="empty-state">
+    <span class="empty-icon">◇</span>
+    <h2>Nenhum evento futuro</h2>
+    <p>Quando novos eventos forem publicados, eles aparecerão aqui.</p>
+  </section>
+}
+
+@if (events.length > 0) {
+  <section class="events-list" aria-label="Eventos futuros">
+    @for (event of events; track event.id) {
+      <article class="event-card">
+        <div class="date-block" [attr.datetime]="event.date">
+          <strong>{{ getDay(event.date) }}</strong>
+          <span>{{ getMonth(event.date) }}</span>
+        </div>
+
+        <div class="event-cover">
+          <img [src]="defaultBannerUrl" alt="Evento da comunidade">
+        </div>
+
+        <div class="event-content">
+          <div class="event-heading">
+            <div>
+              <span class="eyebrow">Próximo evento</span>
+              <h2>{{ event.name }}</h2>
+            </div>
+
+            <span class="attendance-badge" [class.confirmed]="isAttendanceConfirmed(event)">
+              {{ isAttendanceConfirmed(event) ? 'Presença confirmada' : 'Inscrições abertas' }}
+            </span>
+          </div>
+
+          <p class="description">
+            {{ event.description }}
+          </p>
+
+          <div class="event-info">
+            <div>
+              <i class="bi bi-calendar2-week" aria-hidden="true"></i>
+              <p>
+                <strong>Data</strong>
+                {{ formatDate(event.date) }}
+              </p>
+            </div>
+
+            <div>
+              <i class="bi bi-clock" aria-hidden="true"></i>
+              <p>
+                <strong>Horário</strong>
+                {{ formatTime(event.date) }}
+              </p>
+            </div>
+
+            <div>
+              <i class="bi bi-geo-alt" aria-hidden="true"></i>
+              <p>
+                <strong>Local</strong>
+                Templo principal
+              </p>
+            </div>
+
+            <div>
+              <i class="bi bi-people" aria-hidden="true"></i>
+              <p>
+                <strong>Confirmados</strong>
+                {{ getParticipantsCount(event) }}
+                {{ getParticipantsCount(event) === 1 ? 'pessoa' : 'pessoas' }}
+              </p>
+            </div>
+          </div>
+
+          <footer class="event-footer">
+            <span>Publicado para membros</span>
+
+            <button
+              type="button"
+              [class.confirmed-button]="isAttendanceConfirmed(event)"
+              (click)="confirmAttendance(event)"
+              [disabled]="confirmingEventId === event.id || isAttendanceConfirmed(event)">
+              @if (confirmingEventId === event.id) {
+                <span class="button-spinner"></span>
+                Confirmando
+              } @else if (isAttendanceConfirmed(event)) {
+                <i class="bi bi-check2-circle" aria-hidden="true"></i>
+                Confirmado
+              } @else {
+                <i class="bi bi-calendar-check" aria-hidden="true"></i>
+                Confirmar Presença
+              }
+            </button>
+          </footer>
+        </div>
+      </article>
+    }
+  </section>
+}

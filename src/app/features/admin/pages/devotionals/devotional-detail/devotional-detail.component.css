@@ -1,0 +1,249 @@
+* {
+  box-sizing: border-box;
+}
+
+.devotional-detail {
+  padding: 4px 0 24px;
+}
+
+.page-header {
+  align-items: flex-start;
+  display: flex;
+  gap: 18px;
+  justify-content: space-between;
+  margin-bottom: 28px;
+}
+
+.breadcrumb {
+  color: #7a8ca5;
+  display: inline-block;
+  font-size: 14px;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.page-header h2 {
+  color: #22324d;
+  font-size: 32px;
+  font-weight: 800;
+  line-height: 1.15;
+  margin: 0 0 6px;
+  overflow-wrap: anywhere;
+}
+
+.page-header p {
+  color: #7a8ca5;
+  font-size: 15px;
+  margin: 0;
+}
+
+.header-actions {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 12px;
+}
+
+.summary-card,
+.page-card {
+  background: #ffffff;
+  border: 1px solid #edf1f7;
+  border-radius: 22px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04), 0 2px 4px rgba(0, 0, 0, 0.02);
+}
+
+.summary-card {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  margin-bottom: 24px;
+  padding: 22px;
+}
+
+.summary-card div {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.summary-card span {
+  color: #7a8ca5;
+  font-size: 12px;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.summary-card strong {
+  color: #22324d;
+  font-size: 16px;
+}
+
+.pages-section header h3 {
+  color: #22324d;
+  font-size: 24px;
+  font-weight: 800;
+  margin: 0 0 18px;
+}
+
+.page-card {
+  margin-bottom: 18px;
+  padding: 24px;
+}
+
+.page-number {
+  background: #edf4fa;
+  border: 1px solid #dceaf7;
+  border-radius: 999px;
+  color: #52647d;
+  display: inline-flex;
+  font-size: 12px;
+  font-weight: 800;
+  margin-bottom: 14px;
+  padding: 7px 10px;
+  text-transform: uppercase;
+}
+
+.page-card h4 {
+  color: #22324d;
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1.25;
+  margin: 0 0 12px;
+  overflow-wrap: anywhere;
+}
+
+.page-card p {
+  color: #52647d;
+  font-size: 16px;
+  line-height: 1.75;
+  margin: 0;
+  white-space: pre-wrap;
+}
+
+.status-badge {
+  border-radius: 999px;
+  display: inline-flex;
+  flex: 0 0 auto;
+  font-size: 12px !important;
+  font-weight: 800;
+  line-height: 1;
+  padding: 7px 10px;
+  text-transform: uppercase;
+  width: fit-content;
+}
+
+.status-draft {
+  background: #f3f4f6;
+  color: #4b5563 !important;
+}
+
+.status-published {
+  background: #dcfce7;
+  color: #15803d !important;
+}
+
+.status-archived {
+  background: #fee2e2;
+  color: #b91c1c !important;
+}
+
+.primary-button,
+.secondary-button {
+  align-items: center;
+  border: none;
+  cursor: pointer;
+  display: inline-flex;
+  font-weight: 700;
+  gap: 10px;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 20px;
+  transition: 0.2s ease;
+}
+
+.primary-button {
+  background: linear-gradient(135deg, #8fb7db, #6a9ec9);
+  border-radius: 16px;
+  color: #ffffff;
+}
+
+.secondary-button {
+  background: #edf4fa;
+  border-radius: 14px;
+  color: #22324d;
+}
+
+.primary-button:hover:not(:disabled) {
+  background: #8fb7db;
+}
+
+.secondary-button:hover:not(:disabled) {
+  background: #dceaf7;
+}
+
+.primary-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.error-message {
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: 14px;
+  color: #b91c1c;
+  font-weight: 700;
+  margin-bottom: 18px;
+  padding: 14px 16px;
+}
+
+.loading-state {
+  align-items: center;
+  display: flex;
+  justify-content: center;
+  min-height: 220px;
+}
+
+.spinner {
+  animation: spin 0.8s linear infinite;
+  border: 3px solid #dceaf7;
+  border-radius: 50%;
+  border-top-color: #6a9ec9;
+  height: 34px;
+  width: 34px;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 760px) {
+  .page-header {
+    flex-direction: column;
+  }
+
+  .header-actions {
+    width: 100%;
+  }
+
+  .primary-button,
+  .secondary-button {
+    flex: 1;
+  }
+}
+
+@media (max-width: 520px) {
+  .header-actions {
+    flex-direction: column;
+  }
+
+  .page-header h2 {
+    font-size: 28px;
+  }
+
+  .summary-card,
+  .page-card {
+    border-radius: 18px;
+    padding: 18px;
+  }
+}

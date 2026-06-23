@@ -7,17 +7,20 @@ import Swal from 'sweetalert2';
 
 import { AuthService } from '../../../../core/services/auth.service';
 import { EditUserComponent } from './edit-user/edit-user.component';
-import { PageResponse, UpdateUserRequest, User, UserService } from '../../../../core/services/users.service';
+import { CreateUserRequest, PageResponse, UpdateUserRequest, User, UserService } from '../../../../core/services/users.service';
+import {CreateUserComponent} from './create-user/create-user.component';
+import { CategoriesService, Category, CategoryPageResponse } from '../../../../core/services/categories.service';
 
 @Component({
   selector: 'app-registered-users',
   standalone: true,
-  imports: [CommonModule, FormsModule, EditUserComponent],
+  imports: [CommonModule, FormsModule, EditUserComponent, CreateUserComponent],
   templateUrl: './registered-users.component.html',
   styleUrls: ['./registered-users.component.css']
 })
 export class RegisteredUsersComponent implements OnInit, OnDestroy {
   users: User[] = [];
+  categories: Category[] = [];
 
   loading = false;
   hasLoadedUsers = false;
@@ -26,6 +29,8 @@ export class RegisteredUsersComponent implements OnInit, OnDestroy {
   selectedActionUser: User | null = null;
   editingUser: User | null = null;
   editSaving = false;
+  creatingUser = false;
+  createSaving = false;
   actionMenuPosition = {
     top: 0,
     left: 0
@@ -76,6 +81,7 @@ export class RegisteredUsersComponent implements OnInit, OnDestroy {
 
   constructor(
     private readonly userService: UserService,
+    private readonly categoriesService: CategoriesService,
     private readonly authService: AuthService,
     private readonly router: Router,
     private readonly changeDetectorRef: ChangeDetectorRef
@@ -91,6 +97,7 @@ export class RegisteredUsersComponent implements OnInit, OnDestroy {
     }
 
     this.loadUsers();
+    this.loadCategories();
   }
 
   ngOnDestroy(): void {
@@ -174,6 +181,48 @@ export class RegisteredUsersComponent implements OnInit, OnDestroy {
     };
   }
 
+  openCreateUser(): void {
+    this.closeOpenMenu();
+    this.creatingUser = true;
+  }
+
+  closeCreateUser(): void {
+
+    if (this.createSaving) {
+      return;
+    }
+
+    this.creatingUser = false;
+  }
+
+  createUser(data: CreateUserRequest): void {
+
+    this.createSaving = true;
+    this.errorMessage = '';
+
+    this.authService.register(data)
+      .pipe(
+        finalize(() => {
+          this.createSaving = false;
+          this.changeDetectorRef.detectChanges();
+        })
+      )
+      .subscribe({
+        next: () => {
+
+          this.creatingUser = false;
+
+          this.loadUsers();
+
+          this.showSuccessToast('Usuário criado com sucesso');
+        },
+        error: (error) => {
+          console.error(error);
+          this.errorMessage = 'Não foi possível criar o usuário.';
+        }
+      });
+  }
+
   activateUser(user: User): void {
 
     if (user.status === 'ACTIVE') {
@@ -229,6 +278,18 @@ export class RegisteredUsersComponent implements OnInit, OnDestroy {
     return role === 'ADMIN'
       ? 'Administrador'
       : 'Usuário';
+  }
+
+  formatCategories(user: User): string {
+
+    if (!Array.isArray(user.categories) || user.categories.length === 0) {
+      return 'Sem categoria';
+    }
+
+    return user.categories
+      .map((category) => category.name)
+      .filter(Boolean)
+      .join(', ') || 'Sem categoria';
   }
 
   openEditUser(user: User): void {
@@ -360,6 +421,21 @@ export class RegisteredUsersComponent implements OnInit, OnDestroy {
         error: (error) => {
           console.error(error);
           this.errorMessage = 'Não foi possível concluir a ação.';
+        }
+      });
+  }
+
+  private loadCategories(): void {
+
+    this.categoriesService
+      .getCategories(0, 100)
+      .subscribe({
+        next: (response: CategoryPageResponse<Category>) => {
+          this.categories = response.content;
+          this.changeDetectorRef.detectChanges();
+        },
+        error: (error) => {
+          console.error(error);
         }
       });
   }

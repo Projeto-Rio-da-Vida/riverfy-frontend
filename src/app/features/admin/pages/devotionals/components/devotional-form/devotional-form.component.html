@@ -1,0 +1,105 @@
+<form [formGroup]="form" class="devotional-form" (ngSubmit)="submit()">
+  <section class="form-card">
+    <div class="section-title">
+      <h3>Dados do devocional</h3>
+      <p>Informações principais exibidas na administração.</p>
+    </div>
+
+    <div class="form-grid">
+      <label class="form-field title-field">
+        <span>Título</span>
+        <input type="text" formControlName="title" placeholder="Informe o título">
+        <small *ngIf="hasError(form.controls.title)">Título do devocional obrigatório.</small>
+      </label>
+
+      <label class="form-field">
+        <span>Status</span>
+        <select formControlName="status">
+          <option value="DRAFT">{{ statusLabels.DRAFT }}</option>
+          <option value="PUBLISHED">{{ statusLabels.PUBLISHED }}</option>
+          <option value="ARCHIVED">{{ statusLabels.ARCHIVED }}</option>
+        </select>
+      </label>
+
+    </div>
+  </section>
+
+  <section class="form-card pages-card">
+    <div class="section-title pages-title">
+      <div>
+        <h3>Páginas do Devocional</h3>
+        <p>{{ pages.length }} {{ pages.length === 1 ? 'página cadastrada' : 'páginas cadastradas' }}</p>
+      </div>
+
+      <button type="button" class="secondary-button" (click)="addPage()">
+        <i class="bi bi-plus-lg" aria-hidden="true"></i>
+        Adicionar página
+      </button>
+    </div>
+
+    <div *ngIf="pages.errors?.['pagesRequired'] && pages.touched" class="array-error">
+      Pelo menos uma página é obrigatória.
+    </div>
+
+    <div *ngIf="pages.errors?.['duplicatePageNumber'] && pages.touched" class="array-error">
+      O número da página deve ser único dentro do devocional.
+    </div>
+
+    <div formArrayName="pages" class="pages-list">
+      <article
+        *ngFor="let page of pages.controls; let index = index; trackBy: trackByIndex"
+        [formGroupName]="index"
+        class="page-editor">
+        <header class="page-editor-header">
+          <div>
+            <strong>Página {{ index + 1 }}</strong>
+            <span>Organize o conteúdo pelo número da página.</span>
+          </div>
+
+          <div class="page-actions">
+            <button type="button" class="icon-action" title="Subir página" aria-label="Subir página" (click)="movePageUp(index)" [disabled]="index === 0">
+              <i class="bi bi-arrow-up" aria-hidden="true"></i>
+            </button>
+            <button type="button" class="icon-action" title="Descer página" aria-label="Descer página" (click)="movePageDown(index)" [disabled]="index === pages.length - 1">
+              <i class="bi bi-arrow-down" aria-hidden="true"></i>
+            </button>
+            <button type="button" class="icon-action danger" title="Remover página" aria-label="Remover página" (click)="removePage(index)" [disabled]="pages.length === 1">
+              <i class="bi bi-trash-fill" aria-hidden="true"></i>
+            </button>
+          </div>
+        </header>
+
+        <div class="page-grid">
+          <label class="form-field number-field">
+            <span>Número da página</span>
+            <input type="number" min="1" formControlName="pageNumber">
+            <small *ngIf="hasPageError(index, 'pageNumber')">Informe um número válido.</small>
+            <small *ngIf="getPageNumberDuplicate(index)">Número já utilizado.</small>
+          </label>
+
+          <label class="form-field page-title-field">
+            <span>Título</span>
+            <input type="text" formControlName="title" placeholder="Título da página">
+          </label>
+
+          <label class="form-field text-field">
+            <span>Texto</span>
+            <textarea rows="8" formControlName="text" placeholder="Digite o conteúdo devocional"></textarea>
+            <small *ngIf="hasPageError(index, 'text')">Texto da página obrigatório.</small>
+          </label>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <footer class="form-actions">
+    <button type="button" class="secondary-button" (click)="cancel.emit()" [disabled]="saving">
+      Cancelar
+    </button>
+
+    <button type="submit" class="primary-button" [disabled]="saving">
+      <span *ngIf="saving" class="button-spinner"></span>
+      {{ saving ? 'Salvando' : 'Salvar devocional' }}
+    </button>
+  </footer>
+</form>

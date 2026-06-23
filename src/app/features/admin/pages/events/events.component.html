@@ -1,25 +1,3 @@
-<!--<div class="events-container">-->
-
-<!--  <header class="events-header">-->
-
-<!--    <div>-->
-<!--      <h2>Eventos cadastrados</h2>-->
-
-<!--      <p>-->
-<!--        {{ events.length }}-->
-<!--        eventos encontrados-->
-<!--      </p>-->
-<!--    </div>-->
-
-<!--  </header>-->
-
-<!--  <app-entity-table-->
-<!--    [data]="events"-->
-<!--    [columns]="columns"-->
-<!--    [loading]="false">-->
-<!--  </app-entity-table>-->
-
-<!--</div>-->
 <div>
 
   <div class="page-header">
@@ -28,51 +6,82 @@
       <p>Gerenciar eventos da igreja</p>
     </div>
 
-    <button class="create-btn" (click)="createEvent()">
+    <button class="create-btn" (click)="openCreateEvent()">
       <span>＋</span>
       Criar Evento
     </button>
   </div>
 
-  <div class="events-grid">
+  <div *ngIf="errorMessage" class="error-message">
+    {{ errorMessage }}
+  </div>
+
+  <div *ngIf="loading && !hasLoadedEvents" class="loading-state" aria-label="Carregando eventos">
+    <span class="spinner"></span>
+  </div>
+
+  <div *ngIf="hasLoadedEvents && events.length === 0" class="empty-state">
+    Nenhum evento encontrado.
+  </div>
+
+  <div class="events-grid" *ngIf="hasLoadedEvents && events.length > 0">
 
     <div class="event-card" *ngFor="let event of events">
 
       <div class="event-banner">
-        <span>{{ event.icon }}</span>
+        <img
+          [src]="defaultBannerUrl"
+          alt="Evento">
       </div>
 
       <div class="event-content">
 
-        <h2>{{ event.title }}</h2>
+        <div class="event-title-row">
+          <h2>{{ event.name }}</h2>
+          <span class="status-badge" [ngClass]="'status-' + event.eventStatus.toLowerCase()">
+            {{ getStatusLabel(event.eventStatus) }}
+          </span>
+        </div>
 
         <div class="info-list">
 
-          <div class="info-item">
-            <i class="fa-regular fa-calendar"></i>
-            <span>{{ event.date }}</span>
+          <div class="event-date" [attr.datetime]="event.date">
+            <span>{{ event.date | date: 'dd' }}</span>
+            <strong>{{ event.date | date: 'MMM' }}</strong>
+            <small>{{ event.date | date: 'yyyy' }}</small>
           </div>
 
           <div class="info-item">
-            <i class="fa-regular fa-user"></i>
-            <span>{{ event.participants }} participantes</span>
+            <i class="bi bi-card-text" aria-hidden="true"></i>
+            <span>{{ event.description }}</span>
           </div>
 
-          <div class="info-item">
-            <i class="fa-regular fa-message"></i>
-            <span>{{ event.comments }} comentários</span>
-          </div>
+<!--          <div class="info-item">-->
+<!--            <i class="bi bi-people" aria-hidden="true"></i>-->
+<!--            <span>-->
+<!--              {{ getParticipantsCount(event) }}-->
+<!--              {{ getParticipantsCount(event) === 1 ? 'participante' : 'participantes' }}-->
+<!--            </span>-->
+<!--          </div>-->
+
+<!--          <div class="participants-preview">-->
+<!--            {{ getParticipantsPreview(event) }}-->
+<!--          </div>-->
 
         </div>
 
         <div class="card-footer">
 
-          <button class="edit-btn" (click)="editEvent(event)">
-            ✏️ Editar
+          <button class="edit-btn" (click)="openEditEvent(event)">
+            Editar
           </button>
 
-          <button class="delete-btn" (click)="deleteEvent(event)">
-            🗑️
+          <button
+            class="delete-btn"
+            aria-label="Excluir evento"
+            (click)="openDeleteDialog(event)"
+            [disabled]="deletingEventId === event.id">
+            <i class="bi bi-trash-fill"></i>
           </button>
 
         </div>
@@ -81,6 +90,170 @@
 
     </div>
 
+  </div>
+
+  <div class="pagination" *ngIf="hasLoadedEvents">
+
+    <button
+      type="button"
+      (click)="previousPage()"
+      [disabled]="!canGoToPreviousPage">
+      Anterior
+    </button>
+
+    <button
+      type="button"
+      *ngFor="let page of pages"
+      (click)="goToDisplayPage(page)"
+      [class.active]="page === displayCurrentPage"
+      [disabled]="loading">
+      {{ page }}
+    </button>
+
+    <button
+      type="button"
+      (click)="nextPage()"
+      [disabled]="!canGoToNextPage">
+      Próxima
+    </button>
+
+    <span>
+      Página {{ displayCurrentPage }} de {{ displayTotalPages }}
+    </span>
+  </div>
+
+  <div
+    *ngIf="creatingEvent || editingEvent"
+    class="dialog-backdrop"
+    (click)="closeDialog()">
+    <section
+      class="dialog"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="event-dialog-title"
+      (click)="$event.stopPropagation()">
+      <header class="dialog-header">
+        <div>
+          <h3 id="event-dialog-title">
+            {{ editingEvent ? 'Editar evento' : 'Novo evento' }}
+          </h3>
+          <p>Preencha nome, descrição, data e status do evento.</p>
+        </div>
+
+        <button
+          type="button"
+          class="icon-button"
+          aria-label="Fechar formulário"
+          (click)="closeDialog()"
+          [disabled]="saving">
+          ×
+        </button>
+      </header>
+
+      <form [formGroup]="form" (ngSubmit)="submit()" class="event-form">
+        <label class="form-field">
+          <span>Nome</span>
+          <input type="text" formControlName="name" placeholder="Nome do evento">
+          <small *ngIf="hasError('name')">Informe um nome com pelo menos 3 caracteres.</small>
+        </label>
+
+        <label class="form-field">
+          <span>Descrição</span>
+          <textarea rows="4" formControlName="description" placeholder="Descrição do evento"></textarea>
+          <small *ngIf="hasError('description')">Informe uma descrição com pelo menos 5 caracteres.</small>
+        </label>
+
+        <div class="form-row">
+          <label class="form-field">
+            <span>Data</span>
+            <input type="datetime-local" formControlName="date">
+            <small *ngIf="hasError('date')">Informe uma data.</small>
+          </label>
+
+          <label class="form-field">
+            <span>Status</span>
+            <select formControlName="eventStatus">
+              <option value="DRAFT">Rascunho</option>
+              <option value="PUBLISHED">Publicado</option>
+              <option value="CANCELLED">Cancelado</option>
+            </select>
+            <small *ngIf="hasError('eventStatus')">Informe um status.</small>
+          </label>
+        </div>
+
+        <footer class="dialog-actions">
+          <button
+            type="button"
+            class="secondary-button"
+            (click)="closeDialog()"
+            [disabled]="saving">
+            Cancelar
+          </button>
+
+          <button
+            type="submit"
+            class="primary-button"
+            [disabled]="saving || form.invalid">
+            <span *ngIf="saving" class="button-spinner"></span>
+            {{ saving ? 'Salvando' : (editingEvent ? 'Salvar alterações' : 'Criar evento') }}
+          </button>
+        </footer>
+      </form>
+    </section>
+  </div>
+
+  <div
+    *ngIf="eventPendingDeletion"
+    class="dialog-backdrop"
+    (click)="closeDeleteDialog()">
+    <section
+      class="dialog confirm-dialog"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="delete-event-title"
+      (click)="$event.stopPropagation()">
+      <header class="dialog-header">
+        <div>
+          <h3 id="delete-event-title">Excluir evento</h3>
+          <p>Esta ação não poderá ser desfeita.</p>
+        </div>
+
+        <button
+          type="button"
+          class="icon-button"
+          aria-label="Fechar confirmação"
+          (click)="closeDeleteDialog()"
+          [disabled]="deletingEventId === eventPendingDeletion.id">
+          ×
+        </button>
+      </header>
+
+      <div class="confirm-body">
+        <p>
+          Tem certeza que deseja excluir
+          <strong>{{ eventPendingDeletion.name }}</strong>?
+        </p>
+      </div>
+
+      <footer class="dialog-actions confirm-actions">
+        <button
+          type="button"
+          class="secondary-button"
+          (click)="closeDeleteDialog()"
+          [disabled]="deletingEventId === eventPendingDeletion.id">
+          Cancelar
+        </button>
+
+        <button
+          type="button"
+          class="danger-button"
+          (click)="confirmDeleteEvent()"
+          [disabled]="deletingEventId === eventPendingDeletion.id">
+          <span *ngIf="deletingEventId === eventPendingDeletion.id" class="button-spinner"></span>
+          {{ deletingEventId === eventPendingDeletion.id ? 'Excluindo' : 'Excluir evento' }}
+        </button>
+      </footer>
+    </section>
   </div>
 
 </div>

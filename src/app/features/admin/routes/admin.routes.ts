@@ -1,7 +1,11 @@
 import { Routes } from '@angular/router';
-import { AdminPlaceholderComponent } from '../pages/placeholder/admin-placeholder.component';
 import {RegisteredUsersComponent} from '../pages/users/registered-users.component';
 import {EventsComponent} from '../pages/events/events.component';
+import { NoticesComponent } from '../pages/notices/notices.component';
+import { DevotionalsComponent } from '../pages/devotionals/devotionals.component';
+import { DevotionalFormPageComponent } from '../pages/devotionals/devotional-form-page/devotional-form-page.component';
+import { DevotionalDetailComponent } from '../pages/devotionals/devotional-detail/devotional-detail.component';
+import { CategoriesComponent } from '../pages/categories/categories.component';
 
 export const ADMIN_ROUTES: Routes = [
   {
@@ -19,15 +23,27 @@ export const ADMIN_ROUTES: Routes = [
   },
   {
     path: 'notice',
-    component: AdminPlaceholderComponent
+    component: NoticesComponent
   },
   {
-    path: 'devocional',
-    component: AdminPlaceholderComponent
+    path: 'devotionals',
+    component: DevotionalsComponent
+  },
+  {
+    path: 'devotionals/new',
+    component: DevotionalFormPageComponent
+  },
+  {
+    path: 'devotionals/:id/edit',
+    component: DevotionalFormPageComponent
+  },
+  {
+    path: 'devotionals/:id',
+    component: DevotionalDetailComponent
   },
   {
     path: 'category',
-    component: AdminPlaceholderComponent
+    component: CategoriesComponent
   },
   {
     path: '',
@@ -35,4 +51,3 @@ export const ADMIN_ROUTES: Routes = [
     pathMatch: 'full'
   }
 ];
-

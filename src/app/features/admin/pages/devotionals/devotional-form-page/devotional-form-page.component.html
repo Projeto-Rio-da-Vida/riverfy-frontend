@@ -1,0 +1,25 @@
+<section class="devotional-page">
+  <header class="page-header">
+    <div>
+      <span class="breadcrumb">Administração / Devocionais / {{ isEditing ? 'Editar' : 'Novo' }}</span>
+      <h2>{{ isEditing ? 'Editar devocional' : 'Novo Devocional' }}</h2>
+      <p>{{ isEditing ? 'Atualize as informações e páginas do devocional.' : 'Cadastre o conteúdo devocional e organize suas páginas.' }}</p>
+    </div>
+  </header>
+
+  <div *ngIf="errorMessage" class="error-message">
+    {{ errorMessage }}
+  </div>
+
+  <div *ngIf="loading" class="loading-state" aria-label="Carregando devocional">
+    <span class="spinner"></span>
+  </div>
+
+  <app-devotional-form
+    *ngIf="!loading"
+    [devotional]="devotional"
+    [saving]="saving"
+    (formSubmit)="save($event)"
+    (cancel)="cancel()">
+  </app-devotional-form>
+</section>

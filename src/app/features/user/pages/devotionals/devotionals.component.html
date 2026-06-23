@@ -1,0 +1,134 @@
+<section class="devotional-shell">
+  @if (errorMessage) {
+    <div class="error-message" role="alert">
+      {{ errorMessage }}
+    </div>
+  }
+
+  @if (loading && !hasLoadedDevotional) {
+    <div class="loading-state" aria-label="Carregando devocional">
+      <span class="spinner"></span>
+    </div>
+  }
+
+  @if (hasLoadedDevotional && !devotional) {
+    <section class="empty-state">
+      <span class="empty-icon">
+        <i class="bi bi-journal-text" aria-hidden="true"></i>
+      </span>
+      <h2>Nenhum devocional disponível</h2>
+      <p>Quando um devocional ativo for publicado, ele aparecerá aqui.</p>
+    </section>
+  }
+
+  @if (devotional) {
+    <article class="devotional-viewer">
+      <header class="devotional-header">
+        <span>{{ category }}</span>
+        <h1>{{ devotional.title }}</h1>
+      </header>
+
+      <div class="cover-image">
+        <img [src]="coverImageUrl" alt="Imagem de capa do devocional">
+      </div>
+
+      @if (currentPage) {
+        <section class="page-card">
+          <header class="page-card-header">
+            <div>
+              <span>Seção</span>
+              <h2>{{ currentPage.title || 'Reflexão do dia' }}</h2>
+            </div>
+
+            <strong>Página {{ displayCurrentPage }} de {{ totalPages }}</strong>
+          </header>
+
+          <div class="devotional-text">
+            @for (paragraph of getParagraphs(currentPage.text); track $index) {
+              <p>{{ paragraph }}</p>
+            }
+          </div>
+        </section>
+
+        <nav class="page-navigation" aria-label="Navegação do devocional">
+          <button
+            type="button"
+            class="nav-button"
+            (click)="previousPage()"
+            [disabled]="!canGoToPreviousPage">
+            <i class="bi bi-arrow-left" aria-hidden="true"></i>
+            Anterior
+          </button>
+
+          <div class="page-dots" aria-label="Páginas">
+            @for (page of orderedPages; track page.pageNumber; let index = $index) {
+              <button
+                type="button"
+                class="dot"
+                [class.active]="index === currentPageIndex"
+                [attr.aria-label]="'Ir para página ' + (index + 1)"
+                [attr.aria-current]="index === currentPageIndex ? 'page' : null"
+                (click)="goToPage(index)">
+              </button>
+            }
+          </div>
+
+          <button
+            type="button"
+            class="nav-button primary"
+            (click)="nextPage()"
+            [disabled]="!canGoToNextPage">
+            Próxima
+            <i class="bi bi-arrow-right" aria-hidden="true"></i>
+          </button>
+        </nav>
+      } @else {
+        <section class="empty-state compact">
+          <h2>Devocional sem páginas</h2>
+          <p>Este conteúdo ainda não possui páginas cadastradas.</p>
+        </section>
+      }
+    </article>
+
+    @if (devotionals.length > 1) {
+      <section class="devotionals-library" aria-label="Outros devocionais">
+        <header>
+          <div>
+            <span>Biblioteca</span>
+            <h2>Outros devocionais</h2>
+          </div>
+          <div class="library-actions">
+            <strong>{{ devotionals.length }} disponíveis</strong>
+            <div class="carousel-controls">
+              <button type="button" class="control-button" (click)="scrollCarousel('previous')" aria-label="Ver devocionais anteriores">
+                <i class="bi bi-arrow-left" aria-hidden="true"></i>
+              </button>
+
+              <button type="button" class="control-button" (click)="scrollCarousel('next')" aria-label="Ver próximos devocionais">
+                <i class="bi bi-arrow-right" aria-hidden="true"></i>
+              </button>
+            </div>
+          </div>
+        </header>
+
+        <div #carouselTrack class="devotional-list" role="list" aria-label="Carrossel de devocionais">
+          @for (item of devotionals; track item.id) {
+            <button
+              type="button"
+              class="devotional-option"
+              role="listitem"
+              [class.active]="item.id === devotional.id"
+              (click)="selectDevotional(item)">
+              <span>{{ item.category || fallbackCategory }}</span>
+              <strong>{{ item.title }}</strong>
+              <small>
+                {{ getDevotionalPagesCount(item) }}
+                {{ getDevotionalPagesCount(item) === 1 ? 'página' : 'páginas' }}
+              </small>
+            </button>
+          }
+        </div>
+      </section>
+    }
+  }
+</section>

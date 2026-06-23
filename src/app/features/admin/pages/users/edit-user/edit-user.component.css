@@ -42,8 +42,8 @@
   align-items: center;
   justify-content: center;
   border-radius: 50%;
-  background: #e6fffb;
-  color: #0f766e;
+  background: linear-gradient(135deg, #8fb7db, #6a9ec9);
+  color: white;
   font-size: 14px;
   font-weight: 800;
 }
@@ -147,6 +147,51 @@
   font-size: 12px;
 }
 
+.categories-field {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.categories-field legend {
+  padding: 0;
+  color: #344054;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.categories-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.category-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 34px;
+  padding: 7px 10px;
+  border: 1px solid #dce6f2;
+  border-radius: 999px;
+  background: #f8fafc;
+  color: #344054;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.category-option input {
+  accent-color: #0f766e;
+}
+
+.empty-categories {
+  margin: 0;
+  color: #667085;
+  font-size: 13px;
+}
+
 .dialog-actions {
   display: flex;
   justify-content: flex-end;
@@ -169,14 +214,14 @@
 
 .primary-button {
   border: 1px solid #0f766e;
-  background: #0f766e;
+  background: linear-gradient(135deg, #0f766e, #0f766e);
   color: #ffffff;
 }
 
 .secondary-button {
-  border: 1px solid #cfd4dc;
+  border: 1px solid #c02828;
   background: #ffffff;
-  color: #344054;
+  color: #c02828;
 }
 
 .button-spinner {

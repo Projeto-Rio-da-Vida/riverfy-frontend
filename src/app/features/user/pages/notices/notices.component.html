@@ -1,0 +1,84 @@
+<section class="notices-shell">
+  <header class="notices-hero">
+    <div>
+      <span class="eyebrow">Comunicados da igreja</span>
+      <h1>Avisos</h1>
+      <p>Acompanhe os avisos publicados para os membros da comunidade.</p>
+    </div>
+  </header>
+
+  @if (errorMessage) {
+    <div class="error-message" role="alert">
+      {{ errorMessage }}
+    </div>
+  }
+
+  @if (loading && !hasLoadedNotices) {
+    <div class="loading-state" aria-label="Carregando avisos">
+      <span class="spinner"></span>
+    </div>
+  }
+
+  @if (hasLoadedNotices && notices.length === 0) {
+    <section class="empty-state">
+      <span class="empty-icon">
+        <i class="bi bi-bell" aria-hidden="true"></i>
+      </span>
+      <h2>Nenhum aviso disponível</h2>
+      <p>Quando novos avisos forem publicados, eles aparecerão aqui.</p>
+    </section>
+  }
+
+  @if (notices.length > 0) {
+    <section class="notices-list" aria-label="Lista de avisos">
+      @for (notice of notices; track notice.id) {
+        <article class="notice-card">
+          <time class="notice-date" [attr.datetime]="notice.date">
+            <strong>{{ getDay(notice.date) }}</strong>
+            <span>{{ getMonth(notice.date) }}</span>
+          </time>
+
+          <div class="notice-content">
+            <div class="notice-heading">
+              <div>
+                <span class="eyebrow">Aviso publicado</span>
+                <h2>{{ notice.name }}</h2>
+              </div>
+
+              <span class="date-badge">
+                <i class="bi bi-calendar2-week" aria-hidden="true"></i>
+                {{ formatDate(notice.date) }}
+              </span>
+            </div>
+
+            <div class="notice-text">
+              @for (paragraph of getParagraphs(notice.description); track $index) {
+                <p>{{ paragraph }}</p>
+              }
+            </div>
+          </div>
+        </article>
+      }
+    </section>
+
+    <nav class="pagination" aria-label="Paginação de avisos">
+      <button
+        type="button"
+        (click)="previousPage()"
+        [disabled]="!canGoToPreviousPage">
+        <i class="bi bi-arrow-left" aria-hidden="true"></i>
+        Anterior
+      </button>
+
+      <span>Página {{ displayCurrentPage }} de {{ totalPages }}</span>
+
+      <button
+        type="button"
+        (click)="nextPage()"
+        [disabled]="!canGoToNextPage">
+        Próxima
+        <i class="bi bi-arrow-right" aria-hidden="true"></i>
+      </button>
+    </nav>
+  }
+</section>

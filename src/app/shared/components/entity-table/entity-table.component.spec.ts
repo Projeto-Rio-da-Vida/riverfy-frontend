@@ -8,7 +8,7 @@ describe('EntityTableComponent', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      declarations: [EntityTableComponent]
+      imports: [EntityTableComponent]
     });
     fixture = TestBed.createComponent(EntityTableComponent);
     component = fixture.componentInstance;
