@@ -14,6 +14,8 @@ interface JwtPayload {
   authorities?: string[];
 
   id?: number;
+  userId?: number;
+  user_id?: number;
   name?: string;
   email?: string;
   avatarUrl?: string;
@@ -58,6 +60,7 @@ export class AuthService {
     email: string;
     password: string;
     role: string;
+    categories?: { id: number }[];
   }): Observable<any> {
 
     return this.http.post(
@@ -131,9 +134,11 @@ export class AuthService {
 
     const role = this.normalizeRole(extractedRole);
 
+    const userId = this.extractUserId(response, decoded);
+
     const user: AuthUser = {
 
-      id: decoded.id,
+      id: userId,
 
       name:
         decoded.name ??
@@ -185,7 +190,7 @@ export class AuthService {
 
       return {
 
-        id: parsed?.id,
+        id: parsed?.id ?? this.extractStoredTokenUserId(),
 
         name:
           parsed?.name ??
@@ -225,5 +230,41 @@ export class AuthService {
     normalized === 'USER'
       ? normalized
       : null;
+  }
+
+  private extractUserId(
+    response: any,
+    decoded: JwtPayload
+  ): number | undefined {
+
+    const rawId =
+      response?.id ??
+      response?.userId ??
+      response?.user?.id ??
+      response?.user?.userId ??
+      decoded.id ??
+      decoded.userId ??
+      decoded.user_id;
+
+    const numericId = Number(rawId);
+
+    return Number.isFinite(numericId) && numericId > 0
+      ? numericId
+      : undefined;
+  }
+
+  private extractStoredTokenUserId(): number | undefined {
+
+    const token = localStorage.getItem('token');
+
+    if (!token) {
+      return undefined;
+    }
+
+    try {
+      return this.extractUserId(null, jwtDecode<JwtPayload>(token));
+    } catch {
+      return undefined;
+    }
   }
 }

@@ -79,7 +79,7 @@ export class DevotionalService {
     const search = params.search?.trim();
 
     if (search) {
-      httpParams = httpParams.set('search', search);
+      httpParams = httpParams.set('searchTerm', search);
     }
 
     if (params.status) {
@@ -87,7 +87,11 @@ export class DevotionalService {
     }
 
     if (params.sort) {
-      httpParams = httpParams.set('sort', params.sort);
+      const [sortBy, direction] = params.sort.split(',');
+
+      httpParams = httpParams
+        .set('sortBy', sortBy)
+        .set('direction', direction.toUpperCase());
     }
 
     return this.http.get<DevotionalPageResponse<Devotional>>(

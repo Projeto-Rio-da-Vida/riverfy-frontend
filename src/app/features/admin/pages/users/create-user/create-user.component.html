@@ -47,14 +47,32 @@
           </select>
         </label>
 
-        <label class="form-field">
-          <span>Status</span>
-          <select formControlName="status">
-            <option value="ACTIVE">Ativo</option>
-            <option value="INACTIVE">Desativado</option>
-          </select>
-        </label>
+<!--        <label class="form-field">-->
+<!--          <span>Status</span>-->
+<!--          <select formControlName="status">-->
+<!--            <option value="ACTIVE">Ativo</option>-->
+<!--            <option value="INACTIVE">Desativado</option>-->
+<!--          </select>-->
+<!--        </label>-->
       </div>
+
+      <fieldset class="categories-field">
+        <legend>Categorias</legend>
+
+        <div *ngIf="categories.length > 0" class="categories-options">
+          <label class="category-option" *ngFor="let category of categories">
+            <input
+              type="checkbox"
+              [checked]="isCategorySelected(category.id)"
+              (change)="toggleCategory(category.id, $any($event.target).checked)">
+            <span>{{ category.name }}</span>
+          </label>
+        </div>
+
+        <p *ngIf="categories.length === 0" class="empty-categories">
+          Nenhuma categoria cadastrada.
+        </p>
+      </fieldset>
 
       <footer class="dialog-actions">
         <button

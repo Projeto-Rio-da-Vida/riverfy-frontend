@@ -1,8 +1,8 @@
 import { Routes } from '@angular/router';
-import { UserPlaceholderComponent } from '../pages/placeholder/user-placeholder.component';
 import {EventsComponent} from '../pages/events/events.component';
 import {NoticesComponent} from '../pages/notices/notices.component';
 import {DevotionalsComponent} from '../pages/devotionals/devotionals.component';
+import { BibleComponent } from '../pages/bible/bible.component';
 
 export const USER_ROUTES: Routes = [
   {
@@ -24,7 +24,7 @@ export const USER_ROUTES: Routes = [
   },
   {
     path: 'bible',
-    component: UserPlaceholderComponent
+    component: BibleComponent
   },
   {
     path: '',
@@ -32,4 +32,3 @@ export const USER_ROUTES: Routes = [
     pathMatch: 'full'
   }
 ];
-

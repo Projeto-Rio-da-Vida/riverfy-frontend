@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 
 import { Observable } from 'rxjs';
+import { Category } from './categories.service';
 
 export interface User {
   id: number;
@@ -9,14 +10,18 @@ export interface User {
   email: string;
   role: 'ADMIN' | 'USER';
   status: 'ACTIVE' | 'INACTIVE';
+  categories?: Category[];
   password?: string;
   createdAt?: Date;
 }
 
-export type CreateUserRequest = Pick<User, 'name' | 'email' | 'role' | 'status'> & {
+export type CreateUserRequest = Pick<User, 'name' | 'email' | 'role' > & {
   password: string;
+  categories: Pick<Category, 'id'>[];
 };
-export type UpdateUserRequest = Pick<User, 'name' | 'email' | 'role' | 'status'>;
+export type UpdateUserRequest = Pick<User, 'name' | 'email' | 'role' > & {
+  categoryIds: number[];
+};
 
 export interface PageMetadata {
   size: number;
@@ -86,14 +91,6 @@ export class UserService {
     return this.http.put<void>(
       `${this.API}/${id}/deactivate`,
       {}
-    );
-  }
-
-  create(user: CreateUserRequest): Observable<User> {
-
-    return this.http.post<User>(
-      this.API,
-      user
     );
   }
 

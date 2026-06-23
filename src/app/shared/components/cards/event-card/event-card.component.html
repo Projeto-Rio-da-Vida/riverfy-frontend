@@ -15,8 +15,21 @@
           <h2>{{ event.name }}</h2>
         </div>
 
-        <button type="button">
-          Confirmar Presença
+        <button
+          type="button"
+          [class.confirmed-button]="isAttendanceConfirmed()"
+          (click)="confirmAttendance()"
+          [disabled]="confirming || isAttendanceConfirmed()">
+          @if (confirming) {
+            <span class="button-spinner"></span>
+            Confirmando
+          } @else if (isAttendanceConfirmed()) {
+            <i class="bi bi-check2-circle" aria-hidden="true"></i>
+            Confirmado
+          } @else {
+            <i class="bi bi-calendar-check" aria-hidden="true"></i>
+            Confirmar Presença
+          }
         </button>
       </div>
 
@@ -41,10 +54,15 @@
           <span>◉</span>
           <p>
             <strong>Confirmados</strong>
-            {{ event.participants.length }} pessoas
+            {{ getParticipantsCount() }}
+            {{ getParticipantsCount() === 1 ? 'pessoa' : 'pessoas' }}
           </p>
         </div>
       </div>
+
+      @if (errorMessage) {
+        <p class="error-message" role="alert">{{ errorMessage }}</p>
+      }
 
       <p class="description">
         {{ event.description }}

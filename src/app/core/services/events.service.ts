@@ -123,10 +123,18 @@ export class EventsService {
     );
   }
 
-  confirmAttendance(eventId: number): Observable<EventItem> {
+  confirmAttendance(
+    eventId: number,
+    userId: number
+  ): Observable<EventItem> {
+
+    const params = new HttpParams()
+      .set('userId', userId.toString());
+    console.log(params)
     return this.http.post<EventItem>(
-      `${this.API}/${eventId}/participants`,
-      {}
+      `${this.API}/${eventId}/confirm-attendance`,
+      {},
+      { params }
     );
   }
 }

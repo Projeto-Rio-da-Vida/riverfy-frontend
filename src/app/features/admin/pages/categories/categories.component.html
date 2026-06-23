@@ -1,0 +1,207 @@
+<section class="categories-container">
+
+  <header class="page-header">
+    <div>
+      <h1>Categorias</h1>
+      <p>{{ totalElements }} {{ totalElements === 1 ? 'categoria cadastrada' : 'categorias cadastradas' }}</p>
+    </div>
+
+    <button
+      type="button"
+      class="create-btn"
+      (click)="openCreateCategory()">
+      <i class="bi bi-tags-fill" aria-hidden="true"></i>
+      Nova Categoria
+    </button>
+  </header>
+
+  <div *ngIf="errorMessage" class="error-message">
+    {{ errorMessage }}
+  </div>
+
+  <div *ngIf="loading && !hasLoadedCategories" class="loading-state" aria-label="Carregando categorias">
+    <span class="spinner"></span>
+  </div>
+
+  <div *ngIf="hasLoadedCategories && categories.length === 0" class="empty-state">
+    Nenhuma categoria encontrada.
+  </div>
+
+  <div class="categories-grid" *ngIf="hasLoadedCategories && categories.length > 0">
+    <article class="category-card" *ngFor="let category of categories">
+      <div class="category-icon" aria-hidden="true">
+        <i class="bi bi-tag-fill"></i>
+      </div>
+
+      <div class="category-content">
+        <h2>{{ category.name }}</h2>
+        <p>{{ category.description }}</p>
+      </div>
+
+      <footer class="card-footer">
+        <button
+          type="button"
+          class="edit-btn"
+          (click)="openEditCategory(category)"
+          [disabled]="actionLoadingId === category.id">
+          Editar
+        </button>
+
+        <button
+          type="button"
+          class="delete-btn"
+          aria-label="Excluir categoria"
+          (click)="openDeleteDialog(category)"
+          [disabled]="actionLoadingId === category.id">
+          <i class="bi bi-trash-fill" aria-hidden="true"></i>
+        </button>
+      </footer>
+    </article>
+  </div>
+
+  <div class="pagination" *ngIf="hasLoadedCategories">
+    <button
+      type="button"
+      (click)="previousPage()"
+      [disabled]="!canGoToPreviousPage">
+      Anterior
+    </button>
+
+    <button
+      type="button"
+      *ngFor="let page of pages"
+      (click)="goToDisplayPage(page)"
+      [class.active]="page === displayCurrentPage"
+      [disabled]="loading">
+      {{ page }}
+    </button>
+
+    <button
+      type="button"
+      (click)="nextPage()"
+      [disabled]="!canGoToNextPage">
+      Próxima
+    </button>
+
+    <span>
+      Página {{ displayCurrentPage }} de {{ displayTotalPages }}
+    </span>
+  </div>
+
+  <div
+    *ngIf="creatingCategory || editingCategory"
+    class="dialog-backdrop"
+    (click)="closeDialog()">
+    <section
+      class="dialog"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="category-dialog-title"
+      (click)="$event.stopPropagation()">
+      <header class="dialog-header">
+        <div>
+          <h3 id="category-dialog-title">
+            {{ editingCategory ? 'Editar categoria' : 'Nova categoria' }}
+          </h3>
+          <p>Preencha nome e descrição da categoria.</p>
+        </div>
+
+        <button
+          type="button"
+          class="icon-button"
+          aria-label="Fechar formulário"
+          (click)="closeDialog()"
+          [disabled]="saving">
+          ×
+        </button>
+      </header>
+
+      <form [formGroup]="form" (ngSubmit)="submit()" class="category-form">
+        <label class="form-field">
+          <span>Nome</span>
+          <input type="text" formControlName="name" placeholder="Nome da categoria">
+          <small *ngIf="hasError('name')">Informe um nome com pelo menos 3 caracteres.</small>
+        </label>
+
+        <label class="form-field">
+          <span>Descrição</span>
+          <textarea rows="4" formControlName="description" placeholder="Descrição da categoria"></textarea>
+          <small *ngIf="hasError('description')">Informe uma descrição com pelo menos 5 caracteres.</small>
+        </label>
+
+        <footer class="dialog-actions">
+          <button
+            type="button"
+            class="secondary-button"
+            (click)="closeDialog()"
+            [disabled]="saving">
+            Cancelar
+          </button>
+
+          <button
+            type="submit"
+            class="primary-button"
+            [disabled]="saving || form.invalid">
+            <span *ngIf="saving" class="button-spinner"></span>
+            {{ saving ? 'Salvando' : (editingCategory ? 'Salvar alterações' : 'Criar categoria') }}
+          </button>
+        </footer>
+      </form>
+    </section>
+  </div>
+
+  <div
+    *ngIf="categoryPendingDeletion"
+    class="dialog-backdrop"
+    (click)="closeDeleteDialog()">
+    <section
+      class="dialog confirm-dialog"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="delete-category-title"
+      (click)="$event.stopPropagation()">
+      <header class="dialog-header">
+        <div>
+          <h3 id="delete-category-title">Excluir categoria</h3>
+          <p>Esta ação não poderá ser desfeita.</p>
+        </div>
+
+        <button
+          type="button"
+          class="icon-button"
+          aria-label="Fechar confirmação"
+          (click)="closeDeleteDialog()"
+          [disabled]="actionLoadingId === categoryPendingDeletion.id">
+          ×
+        </button>
+      </header>
+
+      <div class="confirm-body">
+        <p>
+          Tem certeza que deseja excluir
+          <strong>{{ categoryPendingDeletion.name }}</strong>?
+        </p>
+      </div>
+
+      <footer class="dialog-actions confirm-actions">
+        <button
+          type="button"
+          class="secondary-button"
+          (click)="closeDeleteDialog()"
+          [disabled]="actionLoadingId === categoryPendingDeletion.id">
+          Cancelar
+        </button>
+
+        <button
+          type="button"
+          class="danger-button"
+          (click)="confirmDeleteCategory()"
+          [disabled]="actionLoadingId === categoryPendingDeletion.id">
+          <span *ngIf="actionLoadingId === categoryPendingDeletion.id" class="button-spinner"></span>
+          {{ actionLoadingId === categoryPendingDeletion.id ? 'Excluindo' : 'Excluir categoria' }}
+        </button>
+      </footer>
+    </section>
+  </div>
+
+</section>

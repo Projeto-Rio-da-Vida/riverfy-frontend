@@ -328,6 +328,16 @@ tbody tr:last-child td {
   color: #e97837;
 }
 
+.categories-cell {
+  display: inline-block;
+  max-width: 220px;
+  overflow: hidden;
+  color: #475467;
+  text-overflow: ellipsis;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
 .status-badge.active {
   background: #dcfae6;
   color: #067647;

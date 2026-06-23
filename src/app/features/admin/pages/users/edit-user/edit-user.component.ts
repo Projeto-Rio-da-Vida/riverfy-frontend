@@ -3,6 +3,7 @@ import { Component, EventEmitter, inject, Input, OnChanges, Output, SimpleChange
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 
 import { UpdateUserRequest, User } from '../../../../../core/services/users.service';
+import { Category } from '../../../../../core/services/categories.service';
 
 @Component({
   selector: 'app-edit-user',
@@ -17,6 +18,7 @@ export class EditUserComponent implements OnChanges {
 
   @Input({ required: true }) user!: User;
   @Input() saving = false;
+  @Input() categories: Category[] = [];
 
   @Output() close = new EventEmitter<void>();
   @Output() save = new EventEmitter<UpdateUserRequest>();
@@ -25,7 +27,7 @@ export class EditUserComponent implements OnChanges {
     name: ['', [Validators.required, Validators.minLength(2)]],
     email: ['', [Validators.required, Validators.email]],
     role: ['USER' as User['role'], [Validators.required]],
-    status: ['ACTIVE' as User['status'], [Validators.required]]
+    categoryIds: [[] as number[]]
   });
 
   ngOnChanges(changes: SimpleChanges): void {
@@ -35,7 +37,7 @@ export class EditUserComponent implements OnChanges {
         name: this.user.name,
         email: this.user.email,
         role: this.user.role,
-        status: this.user.status
+        categoryIds: this.getUserCategoryIds()
       });
     }
   }
@@ -47,7 +49,33 @@ export class EditUserComponent implements OnChanges {
       return;
     }
 
-    this.save.emit(this.form.getRawValue());
+    const value = this.form.getRawValue();
+
+    this.save.emit({
+      name: value.name.trim(),
+      email: value.email.trim(),
+      role: value.role,
+      categoryIds: value.categoryIds
+    });
+  }
+
+  toggleCategory(
+    categoryId: number,
+    checked: boolean
+  ): void {
+
+    const currentIds = this.form.controls.categoryIds.value;
+    const nextIds = checked
+      ? Array.from(new Set([...currentIds, categoryId]))
+      : currentIds.filter((id) => id !== categoryId);
+
+    this.form.controls.categoryIds.setValue(nextIds);
+    this.form.controls.categoryIds.markAsDirty();
+  }
+
+  isCategorySelected(categoryId: number): boolean {
+
+    return this.form.controls.categoryIds.value.includes(categoryId);
   }
 
   getInitials(): string {
@@ -76,5 +104,16 @@ export class EditUserComponent implements OnChanges {
     const control = this.form.controls[field];
 
     return control.invalid && (control.dirty || control.touched);
+  }
+
+  private getUserCategoryIds(): number[] {
+
+    if (!Array.isArray(this.user.categories)) {
+      return [];
+    }
+
+    return this.user.categories
+      .map((category) => category.id)
+      .filter((id): id is number => Number.isFinite(Number(id)));
   }
 }

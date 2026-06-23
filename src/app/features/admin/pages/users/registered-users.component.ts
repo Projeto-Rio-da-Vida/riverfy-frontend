@@ -9,6 +9,7 @@ import { AuthService } from '../../../../core/services/auth.service';
 import { EditUserComponent } from './edit-user/edit-user.component';
 import { CreateUserRequest, PageResponse, UpdateUserRequest, User, UserService } from '../../../../core/services/users.service';
 import {CreateUserComponent} from './create-user/create-user.component';
+import { CategoriesService, Category, CategoryPageResponse } from '../../../../core/services/categories.service';
 
 @Component({
   selector: 'app-registered-users',
@@ -19,6 +20,7 @@ import {CreateUserComponent} from './create-user/create-user.component';
 })
 export class RegisteredUsersComponent implements OnInit, OnDestroy {
   users: User[] = [];
+  categories: Category[] = [];
 
   loading = false;
   hasLoadedUsers = false;
@@ -79,6 +81,7 @@ export class RegisteredUsersComponent implements OnInit, OnDestroy {
 
   constructor(
     private readonly userService: UserService,
+    private readonly categoriesService: CategoriesService,
     private readonly authService: AuthService,
     private readonly router: Router,
     private readonly changeDetectorRef: ChangeDetectorRef
@@ -94,6 +97,7 @@ export class RegisteredUsersComponent implements OnInit, OnDestroy {
     }
 
     this.loadUsers();
+    this.loadCategories();
   }
 
   ngOnDestroy(): void {
@@ -196,7 +200,7 @@ export class RegisteredUsersComponent implements OnInit, OnDestroy {
     this.createSaving = true;
     this.errorMessage = '';
 
-    this.userService.create(data)
+    this.authService.register(data)
       .pipe(
         finalize(() => {
           this.createSaving = false;
@@ -274,6 +278,18 @@ export class RegisteredUsersComponent implements OnInit, OnDestroy {
     return role === 'ADMIN'
       ? 'Administrador'
       : 'Usuário';
+  }
+
+  formatCategories(user: User): string {
+
+    if (!Array.isArray(user.categories) || user.categories.length === 0) {
+      return 'Sem categoria';
+    }
+
+    return user.categories
+      .map((category) => category.name)
+      .filter(Boolean)
+      .join(', ') || 'Sem categoria';
   }
 
   openEditUser(user: User): void {
@@ -405,6 +421,21 @@ export class RegisteredUsersComponent implements OnInit, OnDestroy {
         error: (error) => {
           console.error(error);
           this.errorMessage = 'Não foi possível concluir a ação.';
+        }
+      });
+  }
+
+  private loadCategories(): void {
+
+    this.categoriesService
+      .getCategories(0, 100)
+      .subscribe({
+        next: (response: CategoryPageResponse<Category>) => {
+          this.categories = response.content;
+          this.changeDetectorRef.detectChanges();
+        },
+        error: (error) => {
+          console.error(error);
         }
       });
   }

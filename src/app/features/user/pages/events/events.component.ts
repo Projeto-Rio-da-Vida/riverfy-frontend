@@ -70,11 +70,18 @@ export class EventsComponent implements OnInit {
       return;
     }
 
+    const userId = Number(this.authService.user()?.id);
+    console.log(userId)
+    if (!Number.isFinite(userId) || userId <= 0) {
+      this.errorMessage = 'Não foi possível identificar o usuário logado.';
+      return;
+    }
+
     this.confirmingEventId = event.id;
     this.errorMessage = '';
 
     this.eventsService
-      .confirmAttendance(event.id)
+      .confirmAttendance(event.id, userId)
       .pipe(
         finalize(() => {
           this.confirmingEventId = null;
